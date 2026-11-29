@@ -10,12 +10,15 @@
 <link rel="stylesheet" href="assets/ailat-theme.css?v=6">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f2f8;color:#24143e;font-family:Inter,Arial,sans-serif}
-header{background:linear-gradient(135deg,#07152f,#173c63);color:#fff;padding:20px 18px 27px}
-.head{max-width:760px;margin:auto}.back{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#ffffff18;color:#fff;text-decoration:none;font-size:26px}
-.brand{display:block;width:130px;height:auto;max-height:64px;object-fit:contain;margin:12px 0}
-header h1{font-size:25px;margin:8px 0 6px}header p{font-size:13px;color:#d9e5f5;margin:0;line-height:1.6}
-main{max-width:760px;margin:auto;padding:18px 15px 40px}
-.panel{background:#fff;border:1px solid #ece7f4;border-radius:18px;padding:16px;margin:0 0 15px;box-shadow:0 5px 18px #21153608}
+header{position:relative;overflow:hidden;background:linear-gradient(125deg,#241044 0%,#4b1c83 54%,#7441b8 100%);color:#fff;padding:18px 18px 34px;border-radius:0 0 30px 30px;box-shadow:0 12px 30px #35106f2b}
+header:before{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff18;border-radius:50%;right:-82px;top:-115px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff05}
+header:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#d7b36a18;right:65px;bottom:-115px}
+.head{max-width:760px;margin:auto;position:relative;z-index:1}.back{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff40;border-radius:14px;background:#ffffff12;color:#fff;text-decoration:none;font-size:27px;transition:.2s}
+.back:active{transform:scale(.95);background:#ffffff28}
+.brand{display:block;width:142px;height:auto;max-height:68px;object-fit:contain;margin:15px 0 13px;filter:drop-shadow(0 4px 9px #0003)}
+header h1{font-size:28px;letter-spacing:-.6px;margin:8px 0 7px;font-weight:850}header p{font-size:13px;color:#eee4ff;margin:0;line-height:1.65;max-width:430px}
+main{max-width:760px;margin:-13px auto 0;padding:0 15px 42px;position:relative;z-index:2}
+.panel{background:#fff;border:1px solid #ece5f5;border-radius:21px;padding:18px;margin:0 0 15px;box-shadow:0 10px 30px #2a12410d}
 .searchrow{display:grid;grid-template-columns:1fr auto;gap:9px}
 input,select{width:100%;min-width:0;padding:13px;border:1px solid #e5deed;border-radius:11px;background:#fff;color:#24143e;font-size:14px;outline:none}
 input:focus,select:focus{border-color:#6d36bd}
@@ -39,6 +42,40 @@ input:focus,select:focus{border-color:#6d36bd}
 .pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.pill{font-size:9px;font-weight:800;padding:4px 7px;border-radius:20px;background:#f0eaff;color:#5b279d}.pill.muted{background:#f1f1f4;color:#686574}
 .empty{background:#faf8fd;border:1px dashed #d9cde9;border-radius:13px;padding:22px;text-align:center;color:#82798e;font-size:12px;line-height:1.7}
 @media(max-width:380px){.plan-row{gap:8px;padding:10px}.plan-data{width:53px;flex-basis:53px}.plan-price{font-size:12px}}
+
+/* Premium eSIM polish */
+.country-label{font-size:11px;letter-spacing:.25px;color:#514064}
+.country-select-wrap{gap:8px}
+.country-select-wrap select{height:55px;padding:0 14px;border:1.5px solid #e4d8f4;border-radius:14px;background:linear-gradient(180deg,#fff,#fcfaff);box-shadow:0 3px 10px #34105d08;font-weight:750;color:#2d1949}
+.country-select-wrap select:focus,.country-search:focus{border-color:#7c3aed;box-shadow:0 0 0 4px #7c3aed16}
+.refresh{min-height:48px;padding:0 16px;border-radius:13px;background:linear-gradient(135deg,#4b1c83,#7b3fc0);box-shadow:0 5px 13px #54249b30;transition:transform .18s,filter .18s}
+.refresh:active{transform:scale(.96);filter:brightness(1.1)}
+.country-search{height:47px;margin-top:12px;border-radius:13px;background:#faf8fd;border:1px solid #eee7f5;padding-left:15px;font-size:12px}
+.meta{font-size:10px;margin-top:13px;color:#8a7d9b}
+.meta span:last-child{padding:5px 9px;background:#f4effb;border-radius:20px;color:#63309b;font-weight:800;letter-spacing:.2px}
+#catalogue{min-height:120px}
+.country-summary{padding:15px 14px;margin-bottom:14px;border:1px solid #e8def5;border-radius:16px;background:linear-gradient(110deg,#f8f3ff,#fff 80%);box-shadow:inset 3px 0 #7540b6}
+.country-summary .flag{width:48px;height:35px;border-radius:8px;box-shadow:0 2px 6px #21153616}
+.country-summary h2{font-size:16px;font-weight:850;letter-spacing:-.2px}
+.country-summary small{font-size:10px;color:#897d98}
+.plan-list{gap:9px}
+.plan-row{position:relative;overflow:hidden;border:1px solid #eee8f4;border-radius:16px;padding:13px 12px;background:linear-gradient(110deg,#fff 0%,#fdfbff 100%);box-shadow:0 4px 13px #24134d08;transition:transform .18s,border-color .18s,box-shadow .18s}
+.plan-row:active{transform:scale(.99);border-color:#cdb5e8;box-shadow:0 5px 15px #54249b12}
+.plan-data{width:65px;flex-basis:65px;border-radius:13px;padding:11px 4px;background:linear-gradient(145deg,#f1e8ff,#e9ddfb);color:#55218e;border:1px solid #e5d7f7}
+.plan-data strong{font-size:19px;letter-spacing:-.6px}
+.plan-data small{font-size:8px;letter-spacing:.8px}
+.plan-info strong{font-size:12px;font-weight:850;color:#2c1945}
+.plan-info small{font-size:10px;color:#81748f}
+.plan-price{font-size:14px;color:#5b2698;font-weight:900;letter-spacing:-.2px}
+.pill{background:#f2eaff;color:#612b9c;border:1px solid #e9dcfa}
+.pill.muted{background:#f5f4f7;border:1px solid #eeedf0;color:#817c88}
+.message{padding:32px 14px}
+.message:before{content:"✦";display:grid;place-items:center;width:43px;height:43px;margin:0 auto 12px;border-radius:14px;background:#f2eaff;color:#6b35a8;font-size:20px}
+.message strong{font-size:15px}
+.empty{border-radius:16px;background:linear-gradient(145deg,#fcfaff,#f7f2fd);border-color:#dfd1ef}
+.footnote{font-size:10px;padding:5px 6px 24px;color:#93899e}
+@media(min-width:560px){main{padding:0 22px 52px}.panel{padding:21px}.plan-row{padding:15px 16px}}
+
 .footnote{font-size:10px;color:#8b8298;line-height:1.7;padding:3px 4px 20px}
 @media(min-width:560px){main{padding:24px 22px 50px}.panel{padding:19px}}
 </style>
@@ -47,10 +84,12 @@ input:focus,select:focus{border-color:#6d36bd}
 <header><div class="head">
 <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
 <img class="brand" src="assets/ailat-data-sub-logo.jpg?v=20261129" alt="AILAT DATA SUB">
-<h1>Travel eSIM</h1><p>Stay connected around the world with travel data plans.</p>
+<div style="display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #d9bd7b66;background:#d9bd7b18;border-radius:30px;color:#f3d99c;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase">✦ Global connectivity</div>
+<h1>Travel eSIM</h1><p>Choose your destination and explore data plans for your journey.</p>
 </div></header>
 <main>
 <section class="panel">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:17px"><span style="width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#f1eaff;color:#6428a5;font-size:18px">◎</span><div><div style="font-size:15px;font-weight:850;color:#2d1949">Select destination</div><div style="font-size:10px;color:#8b8099;margin-top:3px">Where are you travelling to?</div></div></div>
 <label class="country-label" for="countrySelect">Choose your destination country</label>
 <div class="country-select-wrap"><select id="countrySelect" disabled><option value="">Loading countries…</option></select><button class="refresh" id="refresh" type="button">Refresh</button></div>
 <input class="country-search" id="countrySearch" type="search" placeholder="Find a country…" aria-label="Find a country">

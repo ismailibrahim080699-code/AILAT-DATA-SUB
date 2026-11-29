@@ -39,7 +39,7 @@ button.secondary{background:#e1f0ef;color:#0f766e}
   <div class="card"><small>Company Gross Business Inflow</small><div class="value" id="businessGross">—</div></div>
   <div class="card"><small>Company Supplier Expenses</small><div class="value" id="businessCosts">—</div></div>
   <div class="card"><small>Orders Awaiting Supplier Cost</small><div class="value" id="businessCostReview">—</div></div>
-  <div class="card"><small>Gross Less Verified Supplier Costs</small><div class="value" id="businessNet">—</div></div>
+  <div class="card"><small>Supplier Cost Difference (Info Only)</small><div class="value" id="businessNet">—</div></div>
   <div class="card"><small>Verified Supplier Costs</small><div class="value" id="supplierCosts">—</div></div>
   <div class="card"><small>Successful Orders</small><div class="value" id="successCount">—</div></div>
   <div class="card"><small>Needs Review</small><div class="value" id="reviewCount">—</div></div>
@@ -48,10 +48,10 @@ button.secondary{background:#e1f0ef;color:#0f766e}
   <div class="card"><small>Reserved for Withdrawals</small><div class="value" id="reservedWithdrawals">—</div></div>
   <div class="card"><small>Available Verified Profit</small><div class="value" id="availableProfit">—</div></div>
  </section>
- <p class="note">Company Business Inflow is the full amount charged to customers on completed orders. Supplier expenses are costs verified from supplier records. Net business balance is an accounting figure, not proof of cleared bank cash. Do not withdraw or reuse funds unless matching cash has settled and customer wallet liabilities and other obligations are covered.</p>
+ <p class="note">Company Business Inflow is the amount charged to customers on completed orders. Supplier costs are shown for reference because supplier payments come from the pre-funded Supplier Wallet; they are not deducted a second time from Company Funds. This figure is not proof of cleared bank cash. Confirm settlement and cover customer wallet liabilities before withdrawal.</p>
  <h2 class="section">Company Business Ledger</h2>
  <section id="businessLedger"><div class="card status">Waiting for company business ledger…</div></section>
- <p class="note">Verified sales are customer payments for completed orders. Supplier costs are confirmed provider charges. The available profit is the net amount after costs and recorded withdrawals; it is an accounting balance, not a live bank balance.</p>
+ <p class="note">Verified sales are customer payments for completed orders. Supplier costs are confirmed provider charges. Profit remains a separate calculation. Company Funds do not deduct supplier wallet costs twice; this is an accounting figure, not a live bank balance.</p>
  <h2 class="section">Company Funds Withdrawal</h2>
  <section class="card">
   <div class="cards">
@@ -59,7 +59,7 @@ button.secondary{background:#e1f0ef;color:#0f766e}
    <div class="card"><small>Reserved Company Funds</small><div class="value" id="companyReserved">—</div></div>
    <div class="card"><small>Already Withdrawn</small><div class="value" id="companyWithdrawn">—</div></div>
   </div>
-  <p class="note">Wannan shi ne kudin kasuwancin da ya rage bayan supplier cost da cirewar da aka riga aka biya. Ba riba kawai ba ce. Ana dakatar da cirewa idan akwai completed orders da ba a tabbatar da supplier cost dinsu ba. Bank transfer manual ne.</p>
+  <p class="note">Wannan shi ne kudin cinikin kwastomomi da aka karba, bayan cire bukatun withdrawal da aka riga aka biya. Ba a sake cire supplier cost a nan ba, domin ana biyan supplier daga Supplier Wallet da muka riga muka cika. Ka tabbatar kudin ya shiga bankin kamfani kafin neman cirewa. Bank transfer manual ne.</p>
   <form id="companyWithdrawalForm" style="display:grid;gap:10px;margin-top:12px">
    <label>Amount (₦)<input id="companyWithdrawAmount" type="number" min="0.01" step="0.01" required inputmode="decimal" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
    <label>Bank name<input id="companyWithdrawBank" type="text" maxlength="80" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>

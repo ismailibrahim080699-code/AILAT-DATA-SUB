@@ -452,8 +452,8 @@ function updateContinueButton(){
  const button=document.getElementById("continueDataBtn");
  if(!button) return;
  const selected=DATA_PLANS.some(item=>String(item.id)===selectedPlanId && (item.network.toLowerCase()===(selectedNetwork.toLowerCase()==="t2"?"9mobile":selectedNetwork.toLowerCase())) && normalizedType(item.type)===selectedPurchaseType);
- button.disabled=true;
- button.textContent=selected?"Purchases temporarily paused":"Choose a data bundle";
+ button.disabled=!selected;
+ button.textContent=selected?"Continue":"Choose a data bundle";
 }
 function choosePurchaseType(element,type){
  selectedPurchaseType=type;
@@ -540,8 +540,6 @@ phoneInput.addEventListener("input",()=>{
 });
 
 function continuePurchase(){
- alert("Bilalsadasub data plans are connected. Secure live purchase migration is still in progress; your wallet has not been charged.");
- return;
  const phone=phoneInput.value.trim();
  const selected=DATA_PLANS.find(item=>String(item.id)===selectedPlanId && item.network.toLowerCase()===selectedNetwork.toLowerCase() && normalizedType(item.type)===selectedPurchaseType);
  if(!validatePhone(true)){

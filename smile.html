@@ -1,224 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#4c1d95">
-<title>Smile Data - AILAT DATA SUB</title>
-<link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg">
-
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#4c1d95"><title>Smile Data - AILAT DATA SUB</title><link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg"><link rel="stylesheet" href="assets/ailat-popups.css?v=1"><link rel="stylesheet" href="assets/ailat-theme.css?v=3">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f3ff;color:#24134d;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:auto;min-height:100vh;padding-bottom:35px}
-header{background:linear-gradient(135deg,#35106f,#5b21b6,#7c3aed);color:#fff;padding:20px 19px 25px;border-radius:0 0 23px 23px}
-.top{display:flex;align-items:center;gap:13px}
-.back{color:#fff;text-decoration:none;font-size:28px;line-height:1}
-.brand-mark{width:34px;height:34px;object-fit:contain}
-header h1{font-size:19px;margin:0}
-header p{font-size:12px;margin:15px 0 0;opacity:.85}
-main{padding:21px 17px}
-.intro h2{font-size:21px;margin:0 0 7px}
-.intro p{font-size:12px;color:#82798e;line-height:1.6;margin:0}
-.card{background:#fff;border:1px solid #eee8f7;border-radius:17px;padding:19px;margin-top:18px;box-shadow:0 5px 18px #35106f0a}
-.section-title{font-size:14px;font-weight:800;margin:0 0 15px}
-label{display:block;font-size:12px;font-weight:700;margin:17px 0 8px}
-select,input{width:100%;padding:14px;border:1px solid #e5deef;border-radius:10px;background:#fff;color:#24134d;font-size:14px;outline:none}
-select:focus,input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #7c3aed14}
-.account-types{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.type{border:1px solid #e7def2;border-radius:11px;padding:13px 9px;background:#fff;color:#4b3470;font-size:12px;font-weight:700;text-align:center}
-.type.active{border:2px solid #6d28d9;background:#f6f0ff;color:#5b21b6;padding:12px 8px}
-.plan{border:1px solid #e7def2;border-radius:14px;padding:16px;background:linear-gradient(135deg,#fff,#faf7ff)}
-.plan-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.plan-name{font-size:22px;font-weight:900;letter-spacing:-.5px}
-.plan-tag{font-size:10px;font-weight:800;color:#6d28d9;background:#f0e8ff;padding:6px 9px;border-radius:20px}
-.plan-validity{font-size:12px;color:#82798e;margin-top:5px}
-.price-lines{margin-top:15px;border-top:1px solid #eee8f7;padding-top:13px;display:grid;gap:10px}
-.price-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#766b87}
-.price-line strong{color:#352052;font-size:13px}
-.price-line.sale strong{color:#6425c5;font-size:19px}
-.profit{display:flex;justify-content:space-between;gap:10px;background:#f1fbf4;color:#176534;border:1px solid #d6f1df;border-radius:10px;padding:11px 12px;font-size:12px;margin-top:13px}
-.notice{background:#fff8e8;border:1px solid #f3dfad;color:#76510c;padding:13px;border-radius:11px;font-size:11px;line-height:1.6;margin-top:16px}
-.status{display:flex;align-items:center;gap:8px;color:#6d28d9;font-size:11px;font-weight:700;margin-top:15px}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex:none}
-button.continue{width:100%;border:0;border-radius:11px;padding:15px;background:#b9a7d8;color:#fff;font-size:14px;font-weight:800;margin-top:18px;cursor:not-allowed}
-.helper{font-size:10px;color:#9389a2;line-height:1.6;margin-top:10px}
-footer{text-align:center;color:#958ba5;font-size:10px;padding:18px}
-@media(max-width:360px){main{padding:18px 13px}.card{padding:16px}.plan-name{font-size:20px}}
-</style>
-<link rel="stylesheet" href="assets/ailat-popups.css?v=1">
-<link rel="stylesheet" href="assets/ailat-theme.css?v=3">
-</head>
-<body>
-<div class="container">
-<header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px">
- <div class="top">
-  <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
-  <img class="brand-mark" src="assets/ailat-mark.svg" alt="AILAT DATA SUB">
-  <h1>AILAT DATA SUB</h1>
- </div>
- <p>SMILE DATA SERVICE</p>
-</header>
-<main>
- <section class="intro">
-  <h2>Buy Smile Data</h2>
-  <p>Choose how you want to identify your Smile account and review the available bundle before purchase.</p>
- </section>
-
- <section class="card">
-  <h3 class="section-title">Smile Account Details</h3>
-  <label for="accountTypeSelect">Select Account Type</label>
-  <select id="accountTypeSelect" autocomplete="off">
-   <option value="" selected disabled>Select Account Type</option>
-   <option value="phone">Phone Number</option>
-   <option value="account">Account Number</option>
-  </select>
-  <label id="accountLabel" for="accountNumber" hidden>Smile Number</label>
-  <input id="accountNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="Select account type first" disabled>
-  <p class="helper" id="accountHelp">Choose Phone Number or Account Number to continue.</p>
- </section>
-
- <section class="card">
-  <h3 class="section-title">Smile Bundle</h3>
-  <label for="smileProductSelect">Select Smile Product</label>
-  <select id="smileProductSelect" autocomplete="off">
-   <option value="" selected disabled>Select Smile Product</option>
-   <option value="smile-5gb-7days">5GB Data · 7 Days · ₦500.00</option>
-  </select>
-  <div class="plan" id="selectedSmilePlan" hidden style="margin-top:14px">
-   <div class="plan-top">
-    <div>
-     <div class="plan-name">5GB Data</div>
-     <div class="plan-validity">Valid for 7 days</div>
-    </div>
-    <span class="plan-tag">AVAILABLE PLAN</span>
-   </div>
-   <div class="price-lines">
-    <div class="price-line sale"><span>Price</span><strong>₦500.00</strong></div>
-   </div>
-  </div>
-  <div class="notice"><strong>Important:</strong> Please confirm your Smile account details and selected bundle carefully. Purchase is temporarily unavailable while the service is being prepared.</div>
-  <div class="status"><span class="status-dot"></span> Purchase activation is pending supplier API verification</div>
-  <button class="continue" type="button" id="testAccountButton" style="background:#5b21b6;color:#fff;cursor:pointer">Test Account Details</button>
-  <p class="helper" id="testResult" role="status" aria-live="polite">This test checks only the details entered on this page. It will not contact SMEAPI, send data, or charge your wallet.</p>
-  <button class="continue" type="button" disabled style="margin-top:10px">Purchase Temporarily Disabled</button>
-  <p class="helper">Real purchases remain disabled until SMEAPI confirms the BundleTypeCode, response format, and transaction-status process.</p>
- </section>
-</main>
-<footer>AILAT DATA SUB © 2026 · All Rights Reserved</footer>
-</div>
-<script>
-const accountTypeSelect=document.getElementById("accountTypeSelect");
-const accountLabel=document.getElementById("accountLabel");
-const accountNumber=document.getElementById("accountNumber");
-const accountHelp=document.getElementById("accountHelp");
-function setAccountType(type){
- const isPhone=type==="phone";
- accountLabel.textContent=isPhone?"Smile Phone Number":"Smile Account Number";
- accountLabel.hidden=false;
- accountNumber.disabled=false;
- accountNumber.placeholder=isPhone?"Enter Smile phone number":"Enter Smile account number";
- accountHelp.textContent=isPhone?"Enter the phone number linked to the Smile account. The supplier request will use actype: PhoneNumber.":"Enter the Smile account number exactly as registered. The supplier request will use actype: AccountNumber.";
- accountNumber.value="";
- accountNumber.inputMode=isPhone?"tel":"text";
- accountNumber.autocomplete="off";
- accountNumber.setAttribute("data-actype",isPhone?"PhoneNumber":"AccountNumber");
- accountNumber.setCustomValidity("");
-}
-accountTypeSelect.addEventListener("change",()=>setAccountType(accountTypeSelect.value));
-accountNumber.addEventListener("input",()=>{
- accountNumber.setCustomValidity("");
- accountNumber.value=accountNumber.value.trim();
-});
-function validateSmileDetails(){
- const type=accountTypeSelect.value;
- const value=accountNumber.value.trim();
- if(type!=="phone" && type!=="account"){
-  accountTypeSelect.focus();
-  return false;
- }
- if(!value){
-  accountNumber.setCustomValidity("Please enter your Smile account details.");
-  accountNumber.reportValidity();
-  return false;
- }
- if(type==="phone"){
-  const normalized=value.replace(/[\s()-]/g,"");
-  if(!/^\+?[0-9]{10,15}$/.test(normalized)){
-   accountNumber.setCustomValidity("Enter a valid Smile phone number.");
-   accountNumber.reportValidity();
-   return false;
-  }
- }
- return {actype:type==="phone"?"PhoneNumber":"AccountNumber",PhoneNumber:value};
-}
-document.getElementById("testAccountButton").addEventListener("click",()=>{
- const result=document.getElementById("testResult");
- const details=validateSmileDetails();
- if(!details){
-  result.textContent="Please select an account type and enter valid account details before testing.";
-  result.style.color="#b91c1c";
-  return;
- }
- if(!smileProductSelect.value){
-  smileProductSelect.focus();
-  result.textContent="Please select a Smile bundle before testing.";
-  result.style.color="#b91c1c";
-  return;
- }
- result.textContent="Account details passed the basic format check. No supplier request was sent and no wallet money was deducted. This does not confirm that the Smile account exists.";
- result.style.color="#166534";
-});
-const smileProductSelect=document.getElementById("smileProductSelect");
-const selectedSmilePlan=document.getElementById("selectedSmilePlan");
-smileProductSelect.addEventListener("change",()=>{
- selectedSmilePlan.hidden=smileProductSelect.value!=="smile-5gb-7days";
-});
-</script>
-
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f3ff;color:#24134d;font-family:Arial,sans-serif}header{padding:19px max(4%,calc((100% - 650px)/2));background:linear-gradient(135deg,#35106f,#5b21b6,#7c3aed);color:#fff}header img{display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px}header a{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff18;color:white;text-decoration:none;font-size:30px;line-height:1}main{width:min(92%,620px);margin:24px auto}.card{background:#fff;border:1px solid #eee7ff;border-radius:20px;padding:21px;margin-bottom:15px;box-shadow:0 9px 26px #35106f0c}h1{font-size:23px;margin:0 0 7px}.muted{font-size:13px;line-height:1.7;color:#786c8e;margin:0}.status{display:inline-block;margin-top:12px;padding:7px 11px;border-radius:20px;background:#f0eaff;color:#5b21b6;font-size:10px;font-weight:800;letter-spacing:.3px}.plans{display:grid;gap:10px;margin-top:15px}.plan{border:1px solid #e9e1f3;border-radius:14px;padding:14px;background:#fdfbff}.plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.plan-name{font-weight:800;font-size:14px;color:#352052}.plan-validity{font-size:11px;color:#857995;margin-top:5px}.price{font-weight:900;color:#5b21b6;font-size:14px;text-align:right}.admin{margin-top:10px;padding-top:9px;border-top:1px dashed #ded3ed;color:#67567e;font-size:11px;line-height:1.7}.notice{margin-top:14px;padding:13px;border-radius:12px;background:#fff7e6;color:#805600;border:1px solid #f4e0b4;font-size:12px;line-height:1.7}.empty{padding:22px;text-align:center;border:1px dashed #d9cde9;border-radius:14px;color:#80748f;font-size:13px;line-height:1.7}label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}input,select{width:100%;padding:13px;border:1px solid #e5deef;border-radius:10px;background:#fff;color:#24134d;font-size:14px}.disabled{width:100%;padding:14px;border:0;border-radius:11px;margin-top:14px;background:#d8cde9;color:#685782;font-size:13px;font-weight:800}footer{text-align:center;padding:18px;color:#9589ac;font-size:11px}
+</style></head>
+<body><header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB"><a href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
+<main><section class="card"><h1>Smile Data</h1><p class="muted">Browse live Smile bundles. Choose whether to identify the account by phone number or account number.</p><span class="status" id="catalogueStatus">Connecting to Bilalsadasub live catalogue…</span><div class="plans" id="plans"><div class="empty">Loading current bundles…</div></div><div class="notice" id="catalogueNotice">The bundle list is retrieved from Bilalsadasub. Customer selling prices will appear after AILAT's markup is configured. No order or wallet debit can happen from this page yet.</div></section>
+<section class="card"><strong style="font-size:14px">Account details</strong>
+<label for="accountType">Smile account type</label><select id="accountType"><option value="PhoneNumber">Phone number</option><option value="AccountNumber">Account number</option></select>
+<label for="account">Recipient Smile account</label><input id="account" type="text" autocomplete="off" placeholder="Enter phone number or Smile account number">
+<button class="disabled" type="button" disabled>Purchases temporarily disabled</button>
+<p class="muted" style="margin-top:9px">Live purchase will be enabled after customer pricing, Tier 2 eligibility, supplier PIN requirements, and refund/status handling are securely connected.</p>
+</section></main><footer>AILAT DATA SUB © 2026 · All Rights Reserved</footer>
 <script type="module">
-import { auth, protectPage } from "./firebase.js";
-
-const SMILE_API = "https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-smile-data";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
-
-async function loadSmileSetup() {
-  const status = document.querySelector(".status");
-  const statusDot = document.querySelector(".status-dot");
-  const notice = document.querySelector(".notice");
-  try {
-    const allowed = await protectPage();
-    if (!allowed) return;
-    const user = auth.currentUser;
-    if (!user) throw new Error("Login session unavailable");
-    const token = await user.getIdToken(true);
-    const response = await fetch(SMILE_API + "?action=plans", {
-      method: "GET",
-      headers: {
-        "apikey": SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": "Bearer " + token
-      },
-      cache: "no-store"
-    });
-    const result = await response.json();
-    if (!response.ok || !result.success || !Array.isArray(result.plans) || !result.plans.length) {
-      throw new Error("Smile setup could not be loaded");
-    }
-    const plan = result.plans[0];
-    document.querySelector(".plan-name").textContent = plan.bundle + " Data";
-    document.querySelector(".plan-validity").textContent = "Valid for " + plan.validity;
-    document.querySelector(".price-line.sale strong").textContent = "₦" + Number(plan.selling_price).toFixed(2);
-    notice.innerHTML = "<strong>Important:</strong> Please confirm your Smile account details and selected bundle carefully. Purchase is temporarily unavailable while the service is being prepared.";
-    status.innerHTML = '<span class="status-dot"></span> Secure backend connected · purchasing remains disabled';
-    status.querySelector(".status-dot").style.background = "#16a34a";
-  } catch (error) {
-    console.warn("Smile setup load failed:", error);
-    status.innerHTML = '<span class="status-dot"></span> Could not connect to Smile setup backend · please refresh';
-    status.querySelector(".status-dot").style.background = "#dc2626";
-  }
+import {auth,protectPage} from "./firebase.js";
+const API="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-smile-data";
+const KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
+const TYPE="smile";
+const status=document.getElementById("catalogueStatus"),plans=document.getElementById("plans"),notice=document.getElementById("catalogueNotice");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"₦"+Number(v).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function load(){
+ try{
+  const allowed=await protectPage();if(!allowed)return;
+  const user=auth.currentUser;if(!user)throw new Error("Please sign in again.");
+  const token=await user.getIdToken(true);
+  const r=await fetch(API+"?type="+encodeURIComponent(TYPE),{headers:{"apikey":KEY,"Authorization":"Bearer "+token,"Accept":"application/json"},cache:"no-store"});
+  const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.plans))throw new Error(d.error||"Catalogue could not be loaded.");
+  const isAdmin=d.plans.some(p=>p.supplier_list_price!==undefined);
+  status.textContent=d.plan_count+" live bundles · Bilalsadasub";status.style.background="#eaf8ef";status.style.color="#17663b";
+  plans.innerHTML=d.plans.map(p=>'<article class="plan"><div class="plan-head"><div><div class="plan-name">'+esc(p.plan_name)+'</div><div class="plan-validity">'+esc(p.validity||p.plan_type||"Bundle")+'</div></div><div class="price">'+(p.selling_price?money(p.selling_price):"Price pending")+'</div></div>'+(isAdmin?'<div class="admin">Supplier list price: '+money(p.supplier_list_price)+'<br>Supplier charge amount: '+(p.supplier_charge_amount===null?"Not returned":money(p.supplier_charge_amount))+'<br>Commission: '+(p.commission_pct??"—")+'% · Discount: '+(p.discount??"—")+'</div>':'')+'</article>').join("");
+  notice.textContent=d.notice;
+ }catch(e){status.textContent="Catalogue unavailable";status.style.background="#fff0f0";status.style.color="#a12626";plans.innerHTML='<div class="empty">'+esc(e.message||"Could not connect.")+'<br>Please refresh this page to try again.</div>';}
 }
-loadSmileSetup();
-</script>
-<script src="assets/ailat-popups.js?v=1"></script>
-</body>
-</html>
+load();
+</script><script src="assets/ailat-popups.js?v=1"></script></body></html>

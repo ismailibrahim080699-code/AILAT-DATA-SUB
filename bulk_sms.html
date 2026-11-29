@@ -30,7 +30,7 @@ input[type=checkbox]{width:auto;accent-color:#6d28d9;margin:0 7px 0 0}
 <body>
 <header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
 <main><section class="card">
-<div class="hero"><div class="icon" aria-hidden="true">✉</div><h1>Bulk SMS</h1><p class="sub">Create and review a BilalSadaSub SMS campaign</p><span class="status" id="serviceStatus">BILALSADASUB API · ₦110 / PAGE</span></div>
+<div class="hero"><div class="icon" aria-hidden="true">✉</div><h1>Bulk SMS</h1><p class="sub">Create and review a BilalSadaSub SMS campaign</p><span class="status" id="serviceStatus">BILALSADASUB API · PRICE PENDING</span></div>
 <form id="serviceForm" novalidate>
 <div class="section">
 <p class="section-title">Campaign details</p>
@@ -151,16 +151,13 @@ form.addEventListener("submit",async event=>{
   const isAdmin=user.uid===AILAT_ADMIN_UID;
   $("supplierCostRow").hidden=!isAdmin;
   $("grossProfitRow").hidden=!isAdmin;
-  $("pCustomerCharge").textContent=money(result.customer_charge);
-  if(isAdmin && Number.isFinite(Number(result.supplier_cost)) && Number.isFinite(Number(result.gross_profit))){
-   $("pSupplierCost").textContent=money(result.supplier_cost);
-   $("pGrossProfit").textContent=money(result.gross_profit);
-   $("priceNotice").textContent="ADMIN PRICE REVIEW: Supplier estimate "+money(result.supplier_cost)+"; customer wallet charge "+money(result.customer_charge)+"; AILAT gross margin "+money(result.gross_profit)+". Actual supplier debit is reconciled after the API response.";
-  }else{
-   $("priceNotice").textContent="This is the exact amount that will be deducted from your AILAT DATA SUB wallet after you approve the campaign.";
-  }
-  preview.style.display="block";sendActions.hidden=false;
-  showSend("info","Review the recipient count and total. Nothing has been sent or charged yet. Choose fingerprint or Transaction PIN to continue.");
+  $("pCustomerCharge").textContent=result.price_available?money(result.customer_charge):"Awaiting confirmed supplier price";
+  $("supplierCostRow").hidden=true;
+  $("grossProfitRow").hidden=true;
+  $("priceNotice").textContent=result.message||"BilalSadaSub live price has not yet been confirmed. Sending and wallet charges remain disabled.";
+  preview.style.display="block";
+  sendActions.hidden=true;
+  showSend("info","Campaign details counted. No SMS was sent and no wallet money was deducted. Sending will be enabled only after BilalSadaSub confirms its live price.");
  }catch(error){errorBox.textContent=error.message||"Campaign validation failed."}
  finally{button.disabled=false;button.textContent="Review Campaign";}
 });

@@ -304,7 +304,8 @@ function renderTransactions(items){
    providerNetworkId !== undefined && providerNetworkId !== null ? `<div>Supplier Network ID: ${safe(providerNetworkId)}</div>` : "",
    providerPlanId !== undefined && providerPlanId !== null ? `<div>Supplier Plan ID: ${safe(providerPlanId)}</div>` : "",
    item.is_request ? `<div>Supplier Dispatch: ${safe(dispatchState === "disabled_safe_mode" || dispatchState === "not_sent" ? "Not sent (safe mode)" : dispatchState)}</div>` : "",
-   customer.amount !== undefined ? `<div>Airtime Amount: ${formatAmount(customer.amount)}</div>` : ""
+   customer.amount !== undefined ? `<div>Airtime Amount: ${formatAmount(customer.amount)}</div>` : "",
+   Number.isFinite(Number(customer.profit_amount)) ? `<div>AILAT DATA SUB profit: ${formatAmount(customer.profit_amount)}</div>` : ""
   ].join("");
   const statusClass = ["completed","success","successful","received","pending","processing","failed","rejected","cancelled"].includes(rawStatus)
    ? (rawStatus === "received" ? "request-recorded" : rawStatus === "successful" ? "success" : rawStatus)
@@ -487,9 +488,30 @@ async function loadTransactions(user){
    : [];
 
   const transactionRows = Array.isArray(transactions) ? transactions : [];
+  // Enrich charged transaction rows with their matching service-order details.
+  // Keep the transaction as the authoritative payment/status record.
+  const requestByReference = new Map(requests.map(item => [String(item.reference || "").trim(), item]));
+  const matchedReferences = new Set();
+  const enrichedTransactions = transactionRows.map(item => {
+   const reference = String(item.reference || "").trim();
+   const order = reference ? requestByReference.get(reference) : null;
+   if(!order) return item;
+   matchedReferences.add(reference);
+   const serviceName = String(order.type || "").replace(/ order request$/i, "").replaceAll("_", " ");
+   return {
+    ...item,
+    type: serviceName ? serviceName + " purchase" : item.type,
+    customer_data: order.customer_data || {},
+    supplier_plan_id: order.supplier_plan_id,
+    supplier_network_id: order.supplier_network_id,
+    provider_dispatch_status: order.provider_dispatch_status,
+    is_request: false
+   };
+  });
+  const unmatchedRequests = requests.filter(item => !matchedReferences.has(String(item.reference || "").trim()));
   // Merge all history sources without showing the same reference twice.
   const seenReferences = new Set();
-  const combined = [...transactionRows, ...requests, ...rechargeCardRows].filter(item => {
+  const combined = [...enrichedTransactions, ...unmatchedRequests, ...rechargeCardRows].filter(item => {
    const reference = String(item.reference || "").trim();
    if(!reference) return true;
    if(seenReferences.has(reference)) return false;

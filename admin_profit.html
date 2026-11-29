@@ -52,6 +52,27 @@ button.secondary{background:#e1f0ef;color:#0f766e}
  <h2 class="section">Company Business Ledger</h2>
  <section id="businessLedger"><div class="card status">Waiting for company business ledger…</div></section>
  <p class="note">Verified sales are customer payments for completed orders. Supplier costs are confirmed provider charges. The available profit is the net amount after costs and recorded withdrawals; it is an accounting balance, not a live bank balance.</p>
+ <h2 class="section">Company Funds Withdrawal</h2>
+ <section class="card">
+  <div class="cards">
+   <div class="card primary"><small>Available Company Funds</small><div class="value" id="companyAvailable">—</div></div>
+   <div class="card"><small>Reserved Company Funds</small><div class="value" id="companyReserved">—</div></div>
+   <div class="card"><small>Already Withdrawn</small><div class="value" id="companyWithdrawn">—</div></div>
+  </div>
+  <p class="note">Wannan shi ne kudin kasuwancin da ya rage bayan supplier cost da cirewar da aka riga aka biya. Ba riba kawai ba ce. Ana dakatar da cirewa idan akwai completed orders da ba a tabbatar da supplier cost dinsu ba. Bank transfer manual ne.</p>
+  <form id="companyWithdrawalForm" style="display:grid;gap:10px;margin-top:12px">
+   <label>Amount (₦)<input id="companyWithdrawAmount" type="number" min="0.01" step="0.01" required inputmode="decimal" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
+   <label>Bank name<input id="companyWithdrawBank" type="text" maxlength="80" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
+   <label>Account name<input id="companyWithdrawAccountName" type="text" maxlength="120" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
+   <label>10-digit account number<input id="companyWithdrawAccountNumber" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
+   <label>Admin note (optional)<input id="companyWithdrawNote" type="text" maxlength="300" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"></label>
+   <label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5"><input id="companyCashConfirmed" type="checkbox" required style="margin-top:2px">Na tabbatar cewa kudin kamfani daidai da wannan adadi sun riga sun shiga bankin kamfani, kuma ba kudin wallet na kwastomomi ba ne.</label>
+   <button id="companyWithdrawSubmit" type="submit">Request company funds withdrawal</button>
+  </form>
+  <div id="companyWithdrawalStatus" class="status" style="margin-top:10px"></div>
+ </section>
+ <h2 class="section">Company Funds Withdrawal History</h2>
+ <section id="companyWithdrawals"><div class="card status">Waiting for company withdrawal history…</div></section>
  <h2 class="section">Manual Profit Withdrawal</h2>
  <section class="card">
   <p class="note" style="margin-top:0">This is a manual bank-payment workflow, not an automatic Paystack transfer. Only request an amount after confirming the same cleared cash is available in the AILAT DATA SUB business bank account. Customer wallet funds are never available here.</p>
@@ -86,6 +107,9 @@ const ledgerEl=document.getElementById("ledger");
 const withdrawalsEl=document.getElementById("withdrawals");
 const businessLedgerEl=document.getElementById("businessLedger");
 const withdrawalStatus=document.getElementById("withdrawalStatus");
+const companyWithdrawalStatus=document.getElementById("companyWithdrawalStatus");
+const companyWithdrawalsEl=document.getElementById("companyWithdrawals");
+const companyWithdrawalForm=document.getElementById("companyWithdrawalForm");
 const withdrawalForm=document.getElementById("withdrawalForm");
 const refresh=document.getElementById("refresh");
 let user=null;
@@ -184,6 +208,52 @@ withdrawalForm.addEventListener("submit",async event=>{
  }catch(error){withdrawalStatus.textContent=error.message;}
  finally{submit.disabled=false;}
 });
+async function companyReview(id,decision){
+ const note=prompt("Optional admin note:","")||"";
+ if(decision==="rejected"&&!confirm("Reject this company funds withdrawal request?"))return;
+ try{companyWithdrawalStatus.textContent="Saving review…";await postAction({action:"company_review",id,decision,admin_note:note});companyWithdrawalStatus.textContent="Request "+decision+".";await loadReport();}
+ catch(error){companyWithdrawalStatus.textContent=error.message;}
+}
+async function companyMarkPaid(id){
+ const ref=prompt("Enter bank transfer reference AFTER the transfer has succeeded:");
+ if(!ref||!ref.trim())return;
+ if(!confirm("Confirm that you have already transferred this money to the bank account?"))return;
+ try{companyWithdrawalStatus.textContent="Recording bank payment…";await postAction({action:"company_mark_paid",id,payment_reference:ref.trim()});companyWithdrawalStatus.textContent="Company withdrawal marked paid.";await loadReport();}
+ catch(error){companyWithdrawalStatus.textContent=error.message;}
+}
+function addCompanyWithdrawal(item){
+ const card=document.createElement("article");card.className="order";
+ const top=document.createElement("div");top.className="order-top";
+ const ref=document.createElement("span");ref.className="ref";ref.textContent=item.reference;
+ const amount=document.createElement("span");amount.className="profit";amount.textContent=money(item.amount)+" · "+item.status.toUpperCase();
+ top.append(ref,amount);
+ const meta=document.createElement("div");meta.className="meta";
+ meta.textContent=item.bank_name+" · "+item.account_name+" · "+item.account_number+"\nRequested: "+new Date(item.requested_at).toLocaleString("en-NG")+(item.payment_reference?"\nPayment reference: "+item.payment_reference:"")+(item.admin_note?"\nNote: "+item.admin_note:"");
+ card.append(top,meta);
+ const actions=document.createElement("div");actions.className="actions";actions.style.marginTop="10px";
+ if(item.status==="requested"){
+  const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.addEventListener("click",()=>companyReview(item.id,"approved"));
+  const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Reject";reject.addEventListener("click",()=>companyReview(item.id,"rejected"));actions.append(approve,reject);
+ }else if(item.status==="approved"){
+  const paid=document.createElement("button");paid.type="button";paid.textContent="Mark as PAID";paid.addEventListener("click",()=>companyMarkPaid(item.id));actions.append(paid);
+ }
+ if(actions.childElementCount)card.append(actions);
+ return card;
+}
+companyWithdrawalForm.addEventListener("submit",async event=>{
+ event.preventDefault();if(!user)return;
+ const submit=document.getElementById("companyWithdrawSubmit");
+ const amount=Number(document.getElementById("companyWithdrawAmount").value);
+ const accountNumber=document.getElementById("companyWithdrawAccountNumber").value.trim();
+ if(!document.getElementById("companyCashConfirmed").checked){companyWithdrawalStatus.textContent="Confirm cleared company cash first.";return;}
+ if(!Number.isFinite(amount)||amount<=0||!/^\\d{10}$/.test(accountNumber)){companyWithdrawalStatus.textContent="Check amount and account number.";return;}
+ try{
+  submit.disabled=true;companyWithdrawalStatus.textContent="Submitting company funds withdrawal…";
+  const result=await postAction({action:"company_create",amount,bank_name:document.getElementById("companyWithdrawBank").value.trim(),account_name:document.getElementById("companyWithdrawAccountName").value.trim(),account_number:accountNumber,cash_confirmed:true,admin_note:document.getElementById("companyWithdrawNote").value.trim()});
+  companyWithdrawalForm.reset();companyWithdrawalStatus.textContent="Request received: "+result.reference+". Awaiting approval.";await loadReport();
+ }catch(error){companyWithdrawalStatus.textContent=error.message;}
+ finally{submit.disabled=false;}
+});
 async function loadReport(){
  if(!user)return;
  refresh.disabled=true;statusEl.textContent="Loading secure profit report…";
@@ -193,6 +263,12 @@ async function loadReport(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.success)throw new Error(data.error||"Could not load profit report.");
   const t=data.totals||{};
+  document.getElementById("companyAvailable").textContent=money(t.company_fund_available);
+  document.getElementById("companyReserved").textContent=money(t.company_fund_reserved);
+  document.getElementById("companyWithdrawn").textContent=money(t.company_fund_withdrawn);
+  companyWithdrawalsEl.replaceChildren();
+  if(!data.company_fund_withdrawals||!data.company_fund_withdrawals.length){const empty=document.createElement("div");empty.className="card status";empty.textContent="No company funds withdrawals yet.";companyWithdrawalsEl.append(empty);}
+  else data.company_fund_withdrawals.forEach(item=>companyWithdrawalsEl.append(addCompanyWithdrawal(item)));
   document.getElementById("totalProfit").textContent=money(data.profit_wallet?.balance ?? t.verified_profit);
   document.getElementById("profitCredits").textContent=money(data.profit_wallet?.total_credits);
   document.getElementById("profitDebits").textContent=money(data.profit_wallet?.total_debits);

@@ -452,8 +452,8 @@ function updateContinueButton(){
  const button=document.getElementById("continueDataBtn");
  if(!button) return;
  const selected=DATA_PLANS.some(item=>String(item.id)===selectedPlanId && (item.network.toLowerCase()===(selectedNetwork.toLowerCase()==="t2"?"9mobile":selectedNetwork.toLowerCase())) && normalizedType(item.type)===selectedPurchaseType);
- button.disabled=true;
- button.textContent=selected?"Preparing secure checkout":"Choose a data bundle";
+ button.disabled=!selected;
+ button.textContent=selected?"Continue to checkout":"Choose a data bundle";
 }
 function choosePurchaseType(element,type){
  selectedPurchaseType=type;

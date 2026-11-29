@@ -395,7 +395,7 @@ Choose your network and preferred data plan.
 
 <p id="planAvailability" class="note" aria-live="polite"></p>
 <div class="demo" style="background:#fff8e7;color:#805600;padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin-top:15px">
-<strong>Price information:</strong> Displayed prices are AILAT DATA SUB selling prices. This form only records a request; it does not debit a wallet or deliver data.
+<strong>Price information:</strong> Displayed prices are AILAT DATA SUB selling prices. Bundles are sourced from Bilalsadasub. Live purchases are paused while secure order dispatch is being migrated; no wallet debit will occur from this page.
 </div>
 
 <button id="continueDataBtn" onclick="continuePurchase()" disabled>Choose a data bundle</button>
@@ -452,8 +452,8 @@ function updateContinueButton(){
  const button=document.getElementById("continueDataBtn");
  if(!button) return;
  const selected=DATA_PLANS.some(item=>String(item.id)===selectedPlanId && (item.network.toLowerCase()===(selectedNetwork.toLowerCase()==="t2"?"9mobile":selectedNetwork.toLowerCase())) && normalizedType(item.type)===selectedPurchaseType);
- button.disabled=!selected;
- button.textContent=selected?"Continue":"Choose a data bundle";
+ button.disabled=true;
+ button.textContent=selected?"Purchases temporarily paused":"Choose a data bundle";
 }
 function choosePurchaseType(element,type){
  selectedPurchaseType=type;
@@ -471,7 +471,7 @@ function chooseNetwork(element,network){
   bundleGrid.textContent="Loading "+network+" bundles...";
   bundleCount.textContent="Loading...";
   const note=document.getElementById("planAvailability");
-  if(note) note.textContent="Connecting securely to Legitdataway...";
+  if(note) note.textContent="Connecting securely to Bilalsadasub...";
   loadPlans(network);
 }
 function selectBundle(id){
@@ -540,6 +540,8 @@ phoneInput.addEventListener("input",()=>{
 });
 
 function continuePurchase(){
+ alert("Bilalsadasub data plans are connected. Secure live purchase migration is still in progress; your wallet has not been charged.");
+ return;
  const phone=phoneInput.value.trim();
  const selected=DATA_PLANS.find(item=>String(item.id)===selectedPlanId && item.network.toLowerCase()===selectedNetwork.toLowerCase() && normalizedType(item.type)===selectedPurchaseType);
  if(!validatePhone(true)){
@@ -624,7 +626,7 @@ function normalizeSupplierPlan(raw,network){
   profit:Math.round((Number(amount)-Number(supplierAmount))*100)/100,
   amount:Number(amount),
   supplier_plan_id:String(id),
-  supplier:"Legitdataway"
+  supplier:"Bilalsadasub"
  };
 }
 async function loadPlans(networkToLoad=selectedNetwork){
@@ -639,11 +641,11 @@ async function loadPlans(networkToLoad=selectedNetwork){
    headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token}
   });
   const result=await response.json();
-  if(!response.ok || !result.success) throw new Error(result.error||"Could not load Legitdataway data bundles.");
+  if(!response.ok || !result.success) throw new Error(result.error||"Could not load Bilalsadasub data bundles.");
   const rawPlans=findPlanArray(result.data);
-  if(!rawPlans) throw new Error("Legitdataway returned an unknown plan format. No unverified bundles were shown.");
+  if(!rawPlans) throw new Error("Bilalsadasub returned an unknown plan format. No unverified bundles were shown.");
   const verifiedPlans=rawPlans.map(plan=>normalizeSupplierPlan(plan,networkToLoad)).filter(Boolean);
-  if(!verifiedPlans.length) throw new Error("No verified plan details were returned for "+networkToLoad+".");
+  if(!verifiedPlans.length) throw new Error("No valid Bilalsadasub plan details were returned for "+networkToLoad+".");
   if(requestId!==catalogRequestId) return;
   DATA_PLANS=verifiedPlans;
   if(selectedNetwork===networkToLoad){
@@ -660,7 +662,7 @@ async function loadPlans(networkToLoad=selectedNetwork){
  }catch(error){
   if(requestId!==catalogRequestId) return;
   DATA_PLANS=[];
-  bundleGrid.textContent="Legitdataway data bundles are temporarily unavailable. Please refresh the page.";
+  bundleGrid.textContent="Bilalsadasub data bundles are temporarily unavailable. Please refresh the page.";
   bundleCount.textContent="Unavailable";
   const continueButton=document.getElementById("continueDataBtn");
   if(continueButton){continueButton.disabled=true;continueButton.textContent="Bundles unavailable";}

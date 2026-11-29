@@ -279,6 +279,9 @@ async function processOrder(method){
    body:JSON.stringify({service_key:"data",idempotency_key:requestKey,authorization_token:authorizationToken,customer_data:{network,internal_network_id:expectedNetworkId,phone,bundle:selectedPlan.name+" ("+selectedPlan.validity+")",purchase_type:purchaseType,catalog_plan_id:selectedPlan.id,supplier_plan_id:selectedPlan.id}})
   });
   const result = await response.json().catch(()=>({}));
+  // A created request record is not proof that payment succeeded.
+  // Surface HTTP errors (especially insufficient wallet balance) first.
+  if(!response.ok || !result.success) throw new Error(result.error || "Could not submit the order. Please try again.");
   if(result.order_request?.reference){
    requestSaved = true;
    button.disabled = true;
@@ -301,7 +304,6 @@ async function processOrder(method){
     return;
    }
   }
-  if(!response.ok || !result.success) throw new Error(result.error || "Could not submit the order. Please try again.");
   requestSaved = true;
   button.textContent = "Order Submitted";
   button.disabled = true;

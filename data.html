@@ -395,7 +395,7 @@ Choose your network and preferred data plan.
 
 <p id="planAvailability" class="note" aria-live="polite"></p>
 <div class="demo" style="background:#fff8e7;color:#805600;padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin-top:15px">
-<strong>Price information:</strong> Displayed prices are AILAT DATA SUB selling prices. Bundles are sourced from Bilalsadasub. Live purchases are paused while secure order dispatch is being migrated; no wallet debit will occur from this page.
+<strong>Price information:</strong> Displayed prices are AILAT DATA SUB selling prices. Bundles and live supplier pricing are sourced from Bilalsadasub. You must sign in before checkout.
 </div>
 
 <button id="continueDataBtn" onclick="continuePurchase()" disabled>Choose a data bundle</button>
@@ -572,7 +572,7 @@ async function getVerifiedUser(){
  return await new Promise((resolve,reject)=>{
   const unsubscribe=onAuthStateChanged(auth,user=>{
    unsubscribe();
-   if(!user){reject(new Error("Please log in to view data bundles."));return;}
+   if(!user){reject(new Error("Please log in before purchasing data."));return;}
    resolve(user);
   },error=>{unsubscribe();reject(error);});
  });
@@ -630,13 +630,11 @@ function normalizeSupplierPlan(raw,network){
 async function loadPlans(networkToLoad=selectedNetwork){
  const requestId=++catalogRequestId;
  try{
-  const user=await getVerifiedUser();
-  await user.reload();
-  if(!user.emailVerified) throw new Error("Please verify your email before using Buy Data.");
-  const token=await user.getIdToken(true);
+  // The supplier catalogue is read-only and contains no customer data.
+  // Keep the Bilalsadasub secret on the server; authentication is required later at checkout.
   const supplierNetwork=networkToLoad.toLowerCase()==="9mobile"?"T2":networkToLoad.toUpperCase();
   const response=await fetch(SUPPLIER_CATALOG_URL+"?action=plans&network="+encodeURIComponent(supplierNetwork),{
-   headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token}
+   headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}
   });
   const result=await response.json();
   if(!response.ok || !result.success) throw new Error(result.error||"Could not load Bilalsadasub data bundles.");

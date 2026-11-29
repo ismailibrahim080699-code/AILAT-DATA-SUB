@@ -69,17 +69,7 @@ footer{text-align:center;color:#8a80a0;font-size:11px;padding:10px 15px 24px}
   <div class="field">
    <label for="disco">Electricity Distribution Company</label>
    <select id="disco">
-    <option value="">Select DISCO</option>
-    <option value="8">Abuja Electricity</option>
-    <option value="10">Benin Electricity</option>
-    <option value="2">Eko Electricity</option>
-    <option value="6">Ibadan Electricity</option>
-    <option value="1">Ikeja Electricity</option>
-    <option value="5">Jos (Joss) Electricity</option>
-    <option value="7">Kaduna Electric</option>
-    <option value="3">Kano Electricity</option>
-    <option value="4">Port Harcourt Electricity</option>
-    <option value="9">Yola Electricity</option>
+    <option value="">Loading BilalSadaSub electricity companies…</option>
    </select>
   </div>
   <div class="field">
@@ -92,7 +82,7 @@ footer{text-align:center;color:#8a80a0;font-size:11px;padding:10px 15px 24px}
   </div>
   <button id="verifyBtn" type="button">Verify Meter</button>
   <div id="verifyResult" class="result" role="status" aria-live="polite"></div>
-  <p class="note">Verification checks the meter details with Legitdataway. It does not debit your wallet or generate an electricity token.</p>
+  <p class="note">Verification checks your meter directly with BilalSadaSub. It does not debit your wallet or generate an electricity token.</p>
  </section>
 
  <section class="card" id="amountSection" aria-labelledby="amountTitle" hidden>
@@ -114,7 +104,7 @@ footer{text-align:center;color:#8a80a0;font-size:11px;padding:10px 15px 24px}
   <p class="note">The preview uses AILAT DATA SUB's 10% service margin. Supplier charges are checked against the customer total before a successful order is confirmed.</p>
  </section>
 
- <div class="secure"><span aria-hidden="true">◆</span><div><b>Secure test mode</b><br>Electricity testing is temporarily paused while the server-side dry-run flow is secured. Live payment remains disabled. No order, wallet debit, supplier request or token generation is available from this page.</div></div>
+ <div class="secure"><span aria-hidden="true">◆</span><div><b>Secure BilalSadaSub processing</b><br>Your meter is verified before payment and rechecked immediately before an order. Review the customer name and amount carefully before approving with your transaction PIN or device security.</div></div>
 </main>
 <div id="pinOverlay" class="pin-overlay" role="dialog" aria-modal="true" aria-label="Transaction PIN">
  <div class="pin-panel">
@@ -144,6 +134,20 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
  const previewResult=document.getElementById("previewResult");
  let verifiedMeter=null;
  let lastQuote=null;
+ async function loadDiscos(){
+  verifyBtn.disabled=true;
+  try{
+   const url=new URL(endpoint);url.searchParams.set("action","electricity_discos");
+   const response=await fetch(url.toString(),{method:"GET",headers:{Accept:"application/json"}});
+   const data=await response.json();
+   if(!response.ok||!data.success||!Array.isArray(data.discos)||!data.discos.length)throw new Error(data.error||"Electricity companies could not be loaded.");
+   disco.innerHTML='<option value="">Select DISCO</option>';
+   data.discos.forEach(item=>{const option=document.createElement("option");option.value=String(item.id);option.textContent=String(item.name);disco.appendChild(option);});
+  }catch(error){
+   disco.innerHTML='<option value="">Unable to load DISCO list</option>';
+   show(verifyResult,"error",error.message||"Could not load electricity companies. Refresh and try again.");
+  }finally{verifyBtn.disabled=false;}
+ }
  let purchaseSubmitted=false;
  let requestKey=null;
  const buyBtn=document.getElementById("buyElectricityBtn");
@@ -194,7 +198,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
    const data=await response.json();
    if(!response.ok||!data.success)throw new Error(data.error||"Meter verification failed.");
    const v=data.validation||{};
-   verifiedMeter={disco:selectedDisco,meterType:selectedType,meterNumber:number,name:String(v.name||""),discoName:String(v.disco_name||"")};
+   verifiedMeter={disco:selectedDisco,meterType:selectedType,meterNumber:number,name:String(v.name||""),discoName:String(v.disco_name||disco.options[disco.selectedIndex].text||"")};
    amountSection.hidden=false;
    amount.disabled=false;
    previewBtn.disabled=false;
@@ -221,8 +225,9 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
    const quote=await response.json();
    if(!response.ok||!quote.success)throw new Error(quote.error||"Could not prepare electricity quote.");
    lastQuote=quote;purchaseSubmitted=false;requestKey=null;
-   // Keep real Electricity payment controls hidden. Only the non-charging dry-run is available.
-   buyBtn.hidden=true;pinBtn.hidden=true;dryRunBtn.hidden=true;dryRunPinBtn.hidden=true;
+   // Reveal live payment controls only when the backend confirms the BilalSadaSub key is configured.
+   buyBtn.hidden=!quote.purchase_enabled;pinBtn.hidden=!quote.purchase_enabled;
+   dryRunBtn.hidden=true;dryRunPinBtn.hidden=true;
    const money=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
    previewResult.className="result info";
    previewResult.style.display="block";
@@ -235,7 +240,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
     "<div class='summary-row'><span>Electricity amount</span><strong>"+escapeHtml(money(quote.requested_amount))+"</strong></div>"+
     "<div class='summary-row'><span>AILAT DATA SUB service margin (10%)</span><strong>"+escapeHtml(money(quote.markup_amount))+"</strong></div>"+
     "<div class='summary-row'><span>Estimated customer total</span><strong>"+escapeHtml(money(quote.customer_total))+"</strong></div>"+
-    "<p class='note'>This is a read-only estimate. Supplier charges will be reconciled before live vending. No wallet deduction, supplier order or token generation has taken place.</p>";
+    "<p class='note'>"+(quote.purchase_enabled?"Live BilalSadaSub vending is available after secure approval. Your wallet is charged only after fresh meter verification.":"Read-only estimate only: supplier configuration is unavailable, so no wallet deduction or token purchase can occur.")+"</p>";
   }catch(error){
    show(previewResult,"error",error.message||"Could not prepare electricity quote.");
   }finally{
@@ -329,6 +334,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
  dryRunPinBtn.addEventListener("click",()=>runElectricityDryRun("pin"));
  buyBtn.addEventListener("click",()=>processElectricityPurchase("fingerprint"));
  pinBtn.addEventListener("click",()=>processElectricityPurchase("pin"));
+ loadDiscos();
 })();
 </script>
 <script src="assets/ailat-popups.js?v=1"></script>

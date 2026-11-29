@@ -640,7 +640,7 @@ async function loadPlans(networkToLoad=selectedNetwork){
   });
   const result=await response.json();
   if(!response.ok || !result.success) throw new Error(result.error||"Could not load Bilalsadasub data bundles.");
-  const rawPlans=findPlanArray(result.data);
+  const rawPlans=findPlanArray(result);
   if(!rawPlans) throw new Error("Bilalsadasub returned an unknown plan format. No unverified bundles were shown.");
   const verifiedPlans=rawPlans.map(plan=>normalizeSupplierPlan(plan,networkToLoad)).filter(Boolean);
   if(!verifiedPlans.length) throw new Error("No valid Bilalsadasub plan details were returned for "+networkToLoad+".");

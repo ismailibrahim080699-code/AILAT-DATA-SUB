@@ -1,5 +1,36 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#4c1d95"><title>Kirani Data - AILAT DATA SUB</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#24134d;font-family:Arial,sans-serif}header{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;padding:20px;border-radius:0 0 22px 22px}header a{color:#fff;text-decoration:none;font-size:25px}main{max-width:480px;margin:auto;padding:20px}.card{background:#fff;border-radius:17px;padding:22px;margin-top:24px;box-shadow:0 4px 15px #0000000d}.notice{background:#fff7e6;border:1px solid #f4d28b;color:#754b00;padding:16px;border-radius:12px;line-height:1.7;font-size:14px}a.back{display:block;text-align:center;color:#6d28d9;text-decoration:none;margin:22px}</style><link rel="stylesheet" href="assets/ailat-popups.css?v=1">
-<link rel="stylesheet" href="assets/ailat-theme.css?v=3">
-  <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=2">
-</head><body><header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a href="dashboard.html">‹</a><h2>AILAT DATA SUB</h2><p>Kirani Data</p></header><main><section class="card"><h3>Kirani Data</h3><div class="notice"><strong>Service temporarily unavailable.</strong><br>This service is paused while its Legitdataway integration and available plans are being verified.<br>No payment or supplier request can be made from this page.</div><a class="back" href="dashboard.html">← Return to Dashboard</a></section></main><script src="assets/ailat-popups.js?v=1"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#4c1d95"><title>Kirani Data - AILAT DATA SUB</title><link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg"><link rel="stylesheet" href="assets/ailat-popups.css?v=1"><link rel="stylesheet" href="assets/ailat-theme.css?v=3">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f3ff;color:#24134d;font-family:Arial,sans-serif}header{padding:19px max(4%,calc((100% - 650px)/2));background:linear-gradient(135deg,#35106f,#5b21b6,#7c3aed);color:#fff}header img{display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px}header a{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff18;color:white;text-decoration:none;font-size:30px;line-height:1}main{width:min(92%,620px);margin:24px auto}.card{background:#fff;border:1px solid #eee7ff;border-radius:20px;padding:21px;margin-bottom:15px;box-shadow:0 9px 26px #35106f0c}h1{font-size:23px;margin:0 0 7px}.muted{font-size:13px;line-height:1.7;color:#786c8e;margin:0}.status{display:inline-block;margin-top:12px;padding:7px 11px;border-radius:20px;background:#f0eaff;color:#5b21b6;font-size:10px;font-weight:800;letter-spacing:.3px}.plans{display:grid;gap:10px;margin-top:15px}.plan{border:1px solid #e9e1f3;border-radius:14px;padding:14px;background:#fdfbff}.plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.plan-name{font-weight:800;font-size:14px;color:#352052}.plan-validity{font-size:11px;color:#857995;margin-top:5px}.price{font-weight:900;color:#5b21b6;font-size:14px;text-align:right}.admin{margin-top:10px;padding-top:9px;border-top:1px dashed #ded3ed;color:#67567e;font-size:11px;line-height:1.7}.notice{margin-top:14px;padding:13px;border-radius:12px;background:#fff7e6;color:#805600;border:1px solid #f4e0b4;font-size:12px;line-height:1.7}.empty{padding:22px;text-align:center;border:1px dashed #d9cde9;border-radius:14px;color:#80748f;font-size:13px;line-height:1.7}label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}input,select{width:100%;padding:13px;border:1px solid #e5deef;border-radius:10px;background:#fff;color:#24134d;font-size:14px}.disabled{width:100%;padding:14px;border:0;border-radius:11px;margin-top:14px;background:#d8cde9;color:#685782;font-size:13px;font-weight:800}footer{text-align:center;padding:18px;color:#9589ac;font-size:11px}
+</style></head>
+<body><header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB"><a href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
+<main><section class="card"><h1>Kirani Data</h1><p class="muted">Browse live Kirani bundles and review the recipient account details.</p><span class="status" id="catalogueStatus">Connecting to Bilalsadasub live catalogue…</span><div class="plans" id="plans"><div class="empty">Loading current bundles…</div></div><div class="notice" id="catalogueNotice">The bundle list is retrieved from Bilalsadasub. Customer selling prices will appear after AILAT's markup is configured. No order or wallet debit can happen from this page yet.</div></section>
+<section class="card"><strong style="font-size:14px">Account details</strong>
+
+<label for="account">Recipient Kirani account</label><input id="account" type="text" autocomplete="off" placeholder="Enter registered recipient number">
+<button class="disabled" type="button" disabled>Purchases temporarily disabled</button>
+<p class="muted" style="margin-top:9px">Live purchase will be enabled after customer pricing, Tier 2 eligibility, supplier PIN requirements, and refund/status handling are securely connected.</p>
+</section></main><footer>AILAT DATA SUB © 2026 · All Rights Reserved</footer>
+<script type="module">
+import {auth,protectPage} from "./firebase.js";
+const API="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-smile-data";
+const KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
+const TYPE="kirani";
+const status=document.getElementById("catalogueStatus"),plans=document.getElementById("plans"),notice=document.getElementById("catalogueNotice");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"₦"+Number(v).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function load(){
+ try{
+  const allowed=await protectPage();if(!allowed)return;
+  const user=auth.currentUser;if(!user)throw new Error("Please sign in again.");
+  const token=await user.getIdToken(true);
+  const r=await fetch(API+"?type="+encodeURIComponent(TYPE),{headers:{"apikey":KEY,"Authorization":"Bearer "+token,"Accept":"application/json"},cache:"no-store"});
+  const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.plans))throw new Error(d.error||"Catalogue could not be loaded.");
+  const isAdmin=d.plans.some(p=>p.supplier_list_price!==undefined);
+  status.textContent=d.plan_count+" live bundles · Bilalsadasub";status.style.background="#eaf8ef";status.style.color="#17663b";
+  plans.innerHTML=d.plans.map(p=>'<article class="plan"><div class="plan-head"><div><div class="plan-name">'+esc(p.plan_name)+'</div><div class="plan-validity">'+esc(p.validity||p.plan_type||"Bundle")+'</div></div><div class="price">'+(p.selling_price?money(p.selling_price):"Price pending")+'</div></div>'+(isAdmin?'<div class="admin">Supplier list price: '+money(p.supplier_list_price)+'<br>Supplier charge amount: '+(p.supplier_charge_amount===null?"Not returned":money(p.supplier_charge_amount))+'<br>Commission: '+(p.commission_pct??"—")+'% · Discount: '+(p.discount??"—")+'</div>':'')+'</article>').join("");
+  notice.textContent=d.notice;
+ }catch(e){status.textContent="Catalogue unavailable";status.style.background="#fff0f0";status.style.color="#a12626";plans.innerHTML='<div class="empty">'+esc(e.message||"Could not connect.")+'<br>Please refresh this page to try again.</div>';}
+}
+load();
+</script><script src="assets/ailat-popups.js?v=1"></script></body></html>

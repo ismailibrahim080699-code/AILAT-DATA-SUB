@@ -246,7 +246,7 @@ companyWithdrawalForm.addEventListener("submit",async event=>{
  const amount=Number(document.getElementById("companyWithdrawAmount").value);
  const accountNumber=document.getElementById("companyWithdrawAccountNumber").value.trim();
  if(!document.getElementById("companyCashConfirmed").checked){companyWithdrawalStatus.textContent="Confirm cleared company cash first.";return;}
- if(!Number.isFinite(amount)||amount<=0||!/^\\d{10}$/.test(accountNumber)){companyWithdrawalStatus.textContent="Check amount and account number.";return;}
+ if(!Number.isFinite(amount)||amount<=0||!/^\d{10}$/.test(accountNumber)){companyWithdrawalStatus.textContent="Check amount and account number.";return;}
  try{
   submit.disabled=true;companyWithdrawalStatus.textContent="Submitting company funds withdrawal…";
   const result=await postAction({action:"company_create",amount,bank_name:document.getElementById("companyWithdrawBank").value.trim(),account_name:document.getElementById("companyWithdrawAccountName").value.trim(),account_number:accountNumber,cash_confirmed:true,admin_note:document.getElementById("companyWithdrawNote").value.trim()});

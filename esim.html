@@ -23,20 +23,24 @@ input:focus,select:focus{border-color:#6d36bd}
 .meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:14px 1px 0;color:#82778f;font-size:11px}
 .message{text-align:center;padding:28px 12px;color:#80768e;line-height:1.7;font-size:13px}
 .message strong{display:block;color:#33204e;font-size:15px;margin-bottom:5px}
-.location{margin:18px 0 22px}.location-head{display:flex;align-items:center;gap:11px;padding:0 3px 11px;border-bottom:1px solid #eae4f0;margin-bottom:11px}
-.flag{width:39px;height:30px;object-fit:cover;border-radius:6px;background:#f2eef8;border:1px solid #eee}
-.location-head h2{font-size:16px;margin:0;color:#29183f}.location-head small{display:block;color:#8c8298;font-size:10px;margin-top:3px}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.plan{border:1px solid #e9e3f0;border-radius:14px;padding:13px;background:linear-gradient(145deg,#fff,#faf8fd);min-width:0}
-.plan .gb{font-size:22px;font-weight:900;color:#271443;letter-spacing:-.5px}
-.plan .planname{font-size:11px;color:#756b83;line-height:1.45;margin:5px 0 10px;min-height:30px}
-.price{font-size:17px;font-weight:900;color:#5a279f}
-.details{font-size:10px;color:#81778e;line-height:1.65;margin-top:7px}
-.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pill{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;background:#f0eaff;color:#5b279d}
-.pill.muted{background:#f1f1f4;color:#686574}
+.country-label{display:block;font-weight:800;font-size:12px;color:#38245e;margin:0 0 9px}
+.country-select-wrap{display:flex;gap:10px;align-items:center}
+.country-select-wrap select{height:52px;flex:1;font-weight:700;border:1px solid #ddd6fe;border-radius:12px;padding:0 13px;background:#fff;color:#24134d;font-size:14px}
+.country-search{margin-top:11px}
+.country-summary{display:flex;align-items:center;gap:12px;padding:14px;background:#f8f5ff;border:1px solid #eee6ff;border-radius:14px;margin-bottom:13px}
+.country-summary .flag{width:44px;height:32px;object-fit:cover;border-radius:6px;background:#f2eef8;border:1px solid #eee}
+.country-summary h2{font-size:15px;margin:0;color:#29183f}.country-summary small{display:block;color:#8c8298;font-size:10px;margin-top:4px}
+.plan-list{display:flex;flex-direction:column;gap:10px}
+.plan-row{display:flex;align-items:center;gap:12px;border:1px solid #e9e3f0;border-radius:14px;padding:13px;background:#fff;min-width:0}
+.plan-data{width:62px;flex:0 0 62px;text-align:center;padding:10px 4px;border-radius:11px;background:#f1eaff;color:#54209c}
+.plan-data strong{display:block;font-size:17px;font-weight:900;line-height:1.15}.plan-data small{font-size:9px;font-weight:800}
+.plan-info{flex:1;min-width:0}.plan-info strong{display:block;color:#2b1946;font-size:12px;line-height:1.4}.plan-info small{display:block;color:#81778e;font-size:10px;line-height:1.55;margin-top:5px}
+.plan-price{font-size:14px;font-weight:900;color:#5a279f;text-align:right;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.pill{font-size:9px;font-weight:800;padding:4px 7px;border-radius:20px;background:#f0eaff;color:#5b279d}.pill.muted{background:#f1f1f4;color:#686574}
 .empty{background:#faf8fd;border:1px dashed #d9cde9;border-radius:13px;padding:22px;text-align:center;color:#82798e;font-size:12px;line-height:1.7}
+@media(max-width:380px){.plan-row{gap:8px;padding:10px}.plan-data{width:53px;flex-basis:53px}.plan-price{font-size:12px}}
 .footnote{font-size:10px;color:#8b8298;line-height:1.7;padding:3px 4px 20px}
-@media(min-width:560px){main{padding:24px 22px 50px}.plans{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:19px}}
+@media(min-width:560px){main{padding:24px 22px 50px}.panel{padding:19px}}
 </style>
 </head>
 <body>
@@ -47,10 +51,12 @@ input:focus,select:focus{border-color:#6d36bd}
 </div></header>
 <main>
 <section class="panel">
-<div class="searchrow"><input id="search" type="search" placeholder="Search country or plan (e.g. USA, Europe)"><button class="refresh" id="refresh">Refresh</button></div>
+<label class="country-label" for="countrySelect">Choose your destination country</label>
+<div class="country-select-wrap"><select id="countrySelect" disabled><option value="">Loading countries…</option></select><button class="refresh" id="refresh" type="button">Refresh</button></div>
+<input class="country-search" id="countrySearch" type="search" placeholder="Find a country…" aria-label="Find a country">
 <div class="meta"><span id="catalogue-count">Loading live catalogue…</span><span>Bilalsadasub</span></div>
 </section>
-<section class="panel" id="catalogue"><div class="message"><strong>Loading eSIM plans</strong>Please wait while we retrieve the latest available countries and prices.</div></section>
+<section class="panel" id="catalogue"><div class="message"><strong>Choose a country</strong>Select the country you want to visit. Its available eSIM packages will appear here.</div></section>
 <p class="footnote">Prices shown are the supplier's current NGN catalogue prices. Plan availability and prices may change. eSIM purchases are not enabled on this page yet; no wallet payment will be taken here.</p>
 </main>
 <script type="module">
@@ -61,42 +67,58 @@ const API="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-esim";
 const KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
 const catalogue=document.getElementById("catalogue");
 const count=document.getElementById("catalogue-count");
-const search=document.getElementById("search");
+const countrySelect=document.getElementById("countrySelect");
+const countrySearch=document.getElementById("countrySearch");
 const refresh=document.getElementById("refresh");
 let groups=[];
-let userReady=false;
 function money(v){return "₦"+Number(v).toLocaleString("en-NG",{maximumFractionDigits:2})}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(){
- const q=search.value.trim().toLowerCase();
- const filtered=groups.map(g=>({...g,plans:g.plans.filter(p=>(g.location_name+" "+g.location_code+" "+p.name+" "+p.description+" "+p.data_gb).toLowerCase().includes(q))})).filter(g=>g.plans.length);
- const total=filtered.reduce((n,g)=>n+g.plans.length,0);
- count.textContent=total+" plans · "+filtered.length+" destinations";
- if(!filtered.length){catalogue.innerHTML='<div class="empty">No eSIM plans match that search. Try another country or plan name.</div>';return}
- catalogue.innerHTML=filtered.map(g=>'<section class="location"><div class="location-head">'+(g.location_logo?'<img class="flag" src="'+esc(g.location_logo)+'" alt="" loading="lazy">':'')+'<div><h2>'+esc(g.location_name)+'</h2><small>'+esc(g.location_code)+' · '+g.plans.length+' plans</small></div></div><div class="plans">'+g.plans.map(p=>'<article class="plan"><div class="gb">'+esc(p.data_gb)+' GB</div><div class="planname">'+esc(p.name)+'</div><div class="price">'+money(p.price_ngn)+'</div><div class="details">'+esc(p.duration)+' '+esc(p.duration_unit)+' · '+esc(p.speed||"Network speed varies")+'</div><div class="pills">'+(p.sms_supported?'<span class="pill">SMS supported</span>':'')+(p.topup_supported?'<span class="pill">Top-up supported</span>':'<span class="pill muted">No top-up</span>')+'</div></article>').join("")+'</div></section>').join("");
+function renderCountries(){
+ const q=countrySearch.value.trim().toLowerCase();
+ const current=countrySelect.value;
+ const filtered=groups.filter(g=>(g.location_name+" "+g.location_code).toLowerCase().includes(q));
+ countrySelect.innerHTML='<option value="">Choose a country…</option>'+filtered.map(g=>'<option value="'+esc(g.location_code)+'">'+esc(g.location_name)+' ('+esc(g.location_code)+')</option>').join("");
+ if(filtered.some(g=>g.location_code===current))countrySelect.value=current;
+ else countrySelect.value="";
+ renderPlans();
+}
+function renderPlans(){
+ const selected=groups.find(g=>g.location_code===countrySelect.value);
+ const allPlans=groups.reduce((n,g)=>n+g.plans.length,0);
+ count.textContent=allPlans+" plans · "+groups.length+" destinations";
+ if(!countrySelect.value){
+  catalogue.innerHTML='<div class="message"><strong>Choose a country</strong>Tap the country box above and select your destination. The available packages will show below.</div>';
+  return;
+ }
+ if(!selected||!selected.plans.length){
+  catalogue.innerHTML='<div class="empty">There are currently no eSIM packages listed for this country.</div>';return;
+ }
+ catalogue.innerHTML='<div class="country-summary">'+(selected.location_logo?'<img class="flag" src="'+esc(selected.location_logo)+'" alt="" loading="lazy">':'')+'<div><h2>'+esc(selected.location_name)+'</h2><small>'+esc(selected.location_code)+' · '+selected.plans.length+' available packages</small></div></div><div class="plan-list">'+selected.plans.map(p=>'<article class="plan-row"><div class="plan-data"><strong>'+esc(p.data_gb)+'</strong><small>GB DATA</small></div><div class="plan-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.duration)+' '+esc(p.duration_unit)+' · '+esc(p.speed||"Network speed varies")+'</small><div class="pills">'+(p.sms_supported?'<span class="pill">SMS</span>':'')+(p.topup_supported?'<span class="pill">Top-up</span>':'<span class="pill muted">No top-up</span>')+'</div></div><div class="plan-price">'+money(p.price_ngn)+'</div></article>').join("")+'</div>';
 }
 async function load(){
  refresh.disabled=true;refresh.textContent="…";
+ countrySelect.disabled=true;
  catalogue.innerHTML='<div class="message"><strong>Loading eSIM plans</strong>Contacting Bilalsadasub catalogue…</div>';
  try{
   const r=await fetch(API,{method:"GET",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Accept":"application/json"},cache:"no-store"});
   const d=await r.json();
   if(!r.ok||d.success!==true||!Array.isArray(d.locations))throw new Error(d.error||"Catalogue is unavailable.");
   groups=d.locations;
-  const n=groups.reduce((sum,g)=>sum+(Array.isArray(g.plans)?g.plans.length:0),0);
-  count.textContent=n+" plans · "+groups.length+" destinations";
-  render();
+  countrySelect.disabled=false;
+  renderCountries();
  }catch(e){
   console.error("eSIM catalogue load failed",e);
-  catalogue.innerHTML='<div class="message"><strong>Catalogue temporarily unavailable</strong>'+esc(e.message||"Please try again shortly.")+'<br>Refresh to retry.</div>';
+  countrySelect.innerHTML='<option value="">Countries unavailable</option>';
+  catalogue.innerHTML='<div class="message"><strong>Catalogue temporarily unavailable</strong>'+esc(e.message||"Please try again shortly.")+'<br>Tap Refresh to retry.</div>';
   count.textContent="Unable to load catalogue";
  }finally{refresh.disabled=false;refresh.textContent="Refresh"}
 }
 refresh.addEventListener("click",load);
-search.addEventListener("input",render);
+countrySelect.addEventListener("change",renderPlans);
+countrySearch.addEventListener("input",renderCountries);
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return}
- try{await user.reload();if(!user.emailVerified){await signOut(auth);location.replace("login.html");return}userReady=true;load()}
+ try{await user.reload();if(!user.emailVerified){await signOut(auth);location.replace("login.html");return}load()}
  catch(e){console.error("eSIM account verification failed",e);await signOut(auth);location.replace("login.html")}
 });
 </script>

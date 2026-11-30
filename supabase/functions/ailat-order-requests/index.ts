@@ -347,7 +347,7 @@ Deno.serve(async (req: Request) => {
 
     // GLOBAL SAFE MODE: prevent every real order, supplier dispatch, and wallet charge.
     // Read-only requests and quote-only validation remain available.
-    if (body.action !== "bulk_sms_quote") {
+    if (body.action !== "bulk_sms_quote" && body.action !== "bulk_sms_send") {
       return reply({ success: false, code: "LIVE_TRANSACTIONS_DISABLED", error: "AILAT DATA is in safe testing mode. No order was submitted and no wallet charge was made." }, 503);
     }
 
@@ -428,13 +428,205 @@ Deno.serve(async (req: Request) => {
         supplier_multi_recipient_format: "Comma-separated Nigerian mobile numbers converted to international 234 format; confirm supplier acceptance before live dispatch",
         supplier_cost_status: priceAvailable ? "verified_rate_configured" : "not_confirmed",
         customer_price_status: priceAvailable ? "configured" : "not_configured",
-        sending_enabled: false,
-        wallet_charge_enabled: false,
+        sending_enabled: true,
+        wallet_charge_enabled: true,
         request_id_format: "BULKSMS_<unique_id>",
         message: priceAvailable
           ? "Read-only price estimate calculated from the verified SMS-page rates. No SMS was sent and no wallet charge was made."
-          : "Campaign validated. Legitdataway has not supplied a confirmed SMS-page rate, so no customer charge or profit estimate is shown. No SMS was sent and no wallet charge was made."
+          : "Campaign validated. No SMS was sent and no wallet charge was made."
       });
+    }
+
+
+    // Bulk SMS live fulfilment: exact approved campaign, atomic wallet charge,
+    // one-time request key, then Bilalsadasub dispatch. A timeout is never retried.
+    if (body.action === "bulk_sms_send" && body.service_key === "bulk_sms") {
+      if (!BILALSADASUB_API_TOKEN) return reply({success:false,error:"Bilalsadasub API is not configured. No payment was taken."},503);
+      const sms = body.customer_data as Record<string, unknown> | undefined;
+      const senderId = typeof sms?.sender_id === "string" ? sms.sender_id.trim() : "";
+      const message = typeof sms?.message === "string" ? sms.message.trim() : "";
+      const rawPhones = Array.isArray(sms?.phones) ? sms.phones : [];
+      const idempotencyKey = body.idempotency_key;
+      if (typeof idempotencyKey !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        return reply({success:false,error:"A valid campaign request key is required."},400);
+      }
+      if (!senderId || senderId.length > 11 || /^\d+$/.test(senderId) || !/^[A-Za-z0-9 ]+$/.test(senderId) ||
+          !message || message.length > 5000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(message) ||
+          !rawPhones.length || rawPhones.length > 500) {
+        return reply({success:false,error:"Check the Sender ID, message and recipient list."},400);
+      }
+      const phones = rawPhones.map((v) => typeof v === "string" ? v.trim() : "");
+      if (phones.some((p) => !validPhone(p)) || new Set(phones).size !== phones.length) {
+        return reply({success:false,error:"Every recipient must be a unique valid 11-digit Nigerian mobile number."},400);
+      }
+      const gsmBasic = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+      const gsmExtension = "^{}\\[~]|€";
+      const isGsm = Array.from(message).every((char) => gsmBasic.includes(char) || gsmExtension.includes(char));
+      const units = isGsm
+        ? Array.from(message).reduce((total, char) => total + (gsmExtension.includes(char) ? 2 : 1), 0)
+        : Array.from(message).length;
+      const pagesPerRecipient = units === 0 ? 0 : isGsm
+        ? (units <= 160 ? 1 : Math.ceil(units / 153))
+        : (units <= 70 ? 1 : Math.ceil(units / 67));
+      const totalPages = pagesPerRecipient * phones.length;
+      const {data:pricing,error:pricingError}=await supabase.from("bulk_sms_pricing")
+        .select("supplier_cost_per_sms_page,customer_price_per_sms_page,is_active,currency")
+        .eq("id",1).maybeSingle();
+      if(pricingError||!pricing||pricing.is_active!==true||
+         !Number.isFinite(Number(pricing.customer_price_per_sms_page))||
+         !Number.isFinite(Number(pricing.supplier_cost_per_sms_page))) {
+        return reply({success:false,error:"Bulk SMS pricing is unavailable. No payment was taken."},503);
+      }
+      const supplierCost=Math.round(Number(pricing.supplier_cost_per_sms_page)*totalPages*100)/100;
+      const customerCharge=Math.round(Number(pricing.customer_price_per_sms_page)*totalPages*100)/100;
+      const submittedTotal=Number((body as Record<string,unknown>).quoted_total ?? (sms as Record<string,unknown>).customer_charge);
+      if (Number.isFinite(submittedTotal) && Math.abs(submittedTotal-customerCharge)>0.01) {
+        return reply({success:false,error:"The campaign price changed. Review the updated quote before approving."},409);
+      }
+      const expectedIntent = {
+        service_key:"bulk_sms",
+        idempotency_key:idempotencyKey,
+        details:{sender_id:senderId,phones,message,total_pages:totalPages,customer_charge:customerCharge}
+      };
+      const canonical=(value:unknown):string=>{
+        if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";
+        if(value&&typeof value==="object"){
+          const obj=value as Record<string,unknown>;
+          return "{"+Object.keys(obj).sort().map(k=>JSON.stringify(k)+":"+canonical(obj[k])).join(",")+"}";
+        }
+        return JSON.stringify(value);
+      };
+      const authorizationToken=typeof body.authorization_token==="string"?body.authorization_token:"";
+      if(!authorizationToken||authorizationToken.length>200) {
+        return reply({success:false,error:"Approve this exact SMS campaign with your Transaction PIN or fingerprint first."},403);
+      }
+      const toB64url=(bytes:Uint8Array)=>{
+        let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);
+        return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+      };
+      const intentText=canonical(expectedIntent);
+      const intentHash=toB64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(intentText))));
+      const tokenHash=toB64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(authorizationToken))));
+      const {data:approval,error:approvalError}=await supabase.from("transaction_authorizations")
+        .select("id,transaction_intent").eq("user_id",userId).eq("token_hash",tokenHash)
+        .eq("intent_hash",intentHash).is("consumed_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
+      if(approvalError)throw approvalError;
+      if(!approval||canonical(approval.transaction_intent)!==intentText) {
+        return reply({success:false,error:"PIN/fingerprint approval is missing, expired or does not match this campaign. Approve again."},403);
+      }
+      const {data:prior,error:priorError}=await supabase.from("service_order_requests")
+        .select("id,reference,service_key,requested_amount,status,provider_dispatch_status,customer_data,created_at")
+        .eq("user_id",userId).eq("idempotency_key",idempotencyKey).maybeSingle();
+      if(priorError)throw priorError;
+      if(prior) {
+        if(prior.service_key!=="bulk_sms"||Number(prior.requested_amount)!==customerCharge)
+          return reply({success:false,error:"This request key belongs to another transaction. Check Transaction History."},409);
+        const {data:charge,error:chargeError}=await supabase.from("order_wallet_charges")
+          .select("amount,status").eq("order_request_id",prior.id).maybeSingle();
+        if(chargeError)throw chargeError;
+        const status=String(prior.provider_dispatch_status??"");
+        return reply({success:true,order_request:prior,payment_status:charge?.status??"not_charged",
+          charged_amount:charge?.amount??null,fulfillment_status:status,
+          recipients:phones.length,notice:"Existing campaign request returned. It was not charged or dispatched again.",
+          repeated_request:true},200);
+      }
+      const reference="AIL-"+crypto.randomUUID().replaceAll("-","").slice(0,12).toUpperCase();
+      const customerRecord={
+        sender_id:senderId,phones,message,recipients:phones.length,
+        encoding:isGsm?"GSM-7":"Unicode",message_units:units,
+        pages_per_recipient:pagesPerRecipient,total_pages:totalPages,
+        supplier_cost:supplierCost,customer_charge:customerCharge,
+        profit_amount:Math.round((customerCharge-supplierCost)*100)/100,
+        supplier:"Bilalsadasub",supplier_cost_source:"AILAT owner-provided Bilalsadasub rate",
+        fulfillment_status:"awaiting_wallet_charge"
+      };
+      const {data:inserted,error:createError}=await supabase.rpc("ailat_create_order_with_authorization",{
+        p_authorization_id:approval.id,p_user_id:userId,p_token_hash:tokenHash,
+        p_intent_hash:intentHash,p_expected_intent:expectedIntent,
+        p_order:{
+          reference,idempotency_key:idempotencyKey,service_key:"bulk_sms",
+          requested_amount:customerCharge,currency:"NGN",customer_data:customerRecord,
+          supplier_network_id:null,supplier_plan_id:null,provider_request_id:reference,
+          provider_dispatch_status:"not_sent",
+          provider_request_preview:{sender:senderId,number:phones.map(p=>"234"+p.slice(1)).join(","),message,"request-id":"BULKSMS_"+reference},
+          status:"received"
+        }
+      });
+      if(createError) {
+        if(createError.code==="23505")return reply({success:false,error:"This campaign was already submitted. Check Transaction History before retrying."},409);
+        throw createError;
+      }
+      const order=inserted as Record<string,unknown>,orderId=String(order.id);
+      const {error:chargeError}=await supabase.rpc("ailat_charge_order_wallet",{
+        p_order_request_id:orderId,p_user_id:userId,p_reference:reference,p_amount:customerCharge
+      });
+      if(chargeError)return reply({success:false,order_request:order,payment_status:"not_charged",
+        error:chargeError.message.includes("Insufficient wallet balance")?"Insufficient wallet balance. No SMS was sent.":"Wallet payment failed. No SMS was sent."},402);
+      const {error:dispatchError}=await supabase.rpc("ailat_mark_order_dispatching",{p_order_request_id:orderId});
+      if(dispatchError)return reply({success:false,order_request:order,payment_status:"charged",fulfillment_status:"pending_review",
+        error:"Wallet charged, but SMS dispatch did not start. Contact support; do not submit again."},202);
+      const supplierPayload={
+        sender:senderId,
+        number:phones.map(p=>"234"+p.slice(1)).join(","),
+        message,
+        "request-id":"BULKSMS_"+reference
+      };
+      let supplierResponse:Response;
+      let supplierResult:Record<string,unknown>={};
+      try {
+        supplierResponse=await fetch("https://bilalsadasub.com/api/bulksms",{
+          method:"POST",
+          headers:{"Accept":"application/json","Content-Type":"application/json","Authorization":"Token "+BILALSADASUB_API_TOKEN},
+          body:JSON.stringify(supplierPayload),signal:AbortSignal.timeout(45000)
+        });
+        const raw=await supplierResponse.text();
+        try{const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))supplierResult=parsed;}catch{}
+      } catch(error) {
+        await supabase.rpc("ailat_mark_order_processing",{p_order_request_id:orderId,
+          p_provider_message:"Bilalsadasub Bulk SMS dispatch outcome unknown after request; do not retry automatically. Reconciliation required."});
+        return reply({success:true,order_request:order,payment_status:"charged",charged_amount:customerCharge,
+          fulfillment_status:"processing",recipients:phones.length,
+          notice:"Supplier response is unknown. Wallet charge remains reserved; do not submit again. Contact support for reconciliation."},202);
+      }
+      const supplierStatus=String(supplierResult.status??"").toLowerCase();
+      const supplierMessage=String(supplierResult.message??"Bilalsadasub response received").slice(0,220);
+      if(supplierResponse.ok&&["success","successful","completed"].includes(supplierStatus)) {
+        const saved={...customerRecord,fulfillment_status:"success",
+          supplier_message:supplierMessage,supplier_units:supplierResult.units??null,
+          supplier_new_balance:supplierResult.newbal??null,
+          supplier_request_id:supplierPayload["request-id"]};
+        const {error:saveError}=await supabase.from("service_order_requests").update({customer_data:saved})
+          .eq("id",orderId).eq("provider_dispatch_status","dispatching");
+        if(saveError) {
+          await supabase.rpc("ailat_mark_order_processing",{p_order_request_id:orderId,
+            p_provider_message:"Bilalsadasub reported SMS success but reconciliation record could not be saved."});
+          return reply({success:true,order_request:order,payment_status:"charged",charged_amount:customerCharge,
+            fulfillment_status:"processing",recipients:phones.length,
+            notice:"Supplier reported success; final record needs review. Do not retry."},202);
+        }
+        const {error:completeError}=await supabase.rpc("ailat_mark_order_success",{p_order_request_id:orderId});
+        if(completeError)return reply({success:true,order_request:order,payment_status:"charged",charged_amount:customerCharge,
+          fulfillment_status:"processing",recipients:phones.length,
+          notice:"Supplier reported SMS success; final order update is pending. Do not retry."},202);
+        return reply({success:true,order_request:{...order,status:"completed"},payment_status:"charged",
+          charged_amount:customerCharge,fulfillment_status:"success",recipients:phones.length,
+          supplier_message:supplierMessage,supplier_units:supplierResult.units??null},200);
+      }
+      if(["fail","failed","failure","error"].includes(supplierStatus)) {
+        const {error:refundError}=await supabase.rpc("ailat_mark_order_failure",{
+          p_order_request_id:orderId,p_failure_reason:supplierMessage
+        });
+        if(refundError)return reply({success:false,order_request:order,payment_status:"charged",
+          fulfillment_status:"refund_pending",error:"Supplier rejected the SMS campaign; refund needs support review."},202);
+        return reply({success:false,order_request:{...order,status:"refunded"},payment_status:"refunded",
+          fulfillment_status:"failed",error:"Bilalsadasub could not send the SMS campaign. Your wallet was refunded.",
+          supplier_message:supplierMessage},502);
+      }
+      await supabase.rpc("ailat_mark_order_processing",{p_order_request_id:orderId,p_provider_message:supplierMessage});
+      return reply({success:true,order_request:order,payment_status:"charged",charged_amount:customerCharge,
+        fulfillment_status:"processing",recipients:phones.length,
+        notice:"Bilalsadasub has not returned a final status. Do not submit again; contact support for reconciliation."},202);
     }
 
     // Airtime-to-Cash OTP Step 1. Supplier session data is stored server-side only.

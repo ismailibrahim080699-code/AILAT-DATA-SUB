@@ -96,7 +96,8 @@ input:focus,select:focus{border-color:#6d36bd}
 <div class="meta"><span id="catalogue-count">Loading live catalogue…</span><span>Bilalsadasub</span></div>
 </section>
 <section class="panel" id="catalogue"><div class="message"><strong>Choose a country</strong>Select the country you want to visit. Its available eSIM packages will appear here.</div></section>
-<p class="footnote">Prices include AILAT DATA SUB's 5% service markup. Plan availability and prices may change. eSIM purchases are not enabled yet; no wallet payment will be taken here.</p>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><strong>My eSIMs</strong><button class="refresh" id="loadMyEsims" type="button">My eSIMs</button></div><div id="myEsims" style="margin-top:14px"><div class="empty">Tap My eSIMs to view your purchases.</div></div></section>
+<p class="footnote">Prices include AILAT DATA SUB's 5% service markup. Plan availability and prices may change. Review your plan and approve with your 4-digit Transaction PIN before any wallet charge.</p>
 </main>
 <script type="module">
 import {app} from "./firebase.js";
@@ -112,6 +113,32 @@ const refresh=document.getElementById("refresh");
 let groups=[];
 function money(v){return "₦"+Number(v).toLocaleString("en-NG",{maximumFractionDigits:2})}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let signedInUser=null;
+const PIN_API="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-transaction-passkeys";
+async function authHeaders(){if(!signedInUser)throw new Error("Please sign in again.");return {"apikey":KEY,"Authorization":"Bearer "+await signedInUser.getIdToken(),"Content-Type":"application/json","Accept":"application/json"};}
+async function authorizePurchase(intent){
+ const pin=prompt("Enter your 4-digit Transaction PIN:");
+ if(pin===null)throw new Error("Purchase cancelled.");
+ if(!/^\\d{4}$/.test(pin))throw new Error("Enter your 4-digit Transaction PIN.");
+ const r=await fetch(PIN_API,{method:"POST",headers:await authHeaders(),body:JSON.stringify({action:"authorize_with_pin",pin,intent})});
+ const d=await r.json();if(!r.ok||d.success!==true||!d.authorization_token)throw new Error(d.error||"PIN approval failed.");return d.authorization_token;
+}
+async function postEsim(body){const r=await fetch(API,{method:"POST",headers:await authHeaders(),body:JSON.stringify(body)});const d=await r.json();if(!r.ok||d.success!==true)throw new Error(d.error||"eSIM request failed.");return d;}
+async function buyPlan(planId){
+ const p=groups.flatMap(g=>g.plans).find(x=>Number(x.id)===Number(planId));if(!p)throw new Error("Refresh the catalogue and choose a valid plan.");
+ const price=Number(p.selling_price_ngn);if(!confirm("Buy "+p.name+" for "+money(price)+"? Your wallet will be charged only after PIN approval."))return;
+ const idempotency_key=crypto.randomUUID();const intent={service_key:"esim",idempotency_key,details:{operation:"buy",plan_id:Number(p.id),selling_price_ngn:price}};
+ const authorization_token=await authorizePurchase(intent);const d=await postEsim({action:"buy",plan_id:Number(p.id),idempotency_key,authorization_token});
+ alert(d.fulfillment_status==="success"?"eSIM purchased. Open My eSIMs for your QR code and activation code.":(d.notice||"Your eSIM order is processing. Do not submit it again."));await loadMyEsims();
+}
+async function loadMyEsims(){
+ const box=document.getElementById("myEsims");box.innerHTML='<div class="message"><strong>Loading your eSIMs</strong>Checking your purchases…</div>';
+ try{const r=await fetch(API+"?action=my-esims",{headers:await authHeaders(),cache:"no-store"});const d=await r.json();
+ if(!r.ok||d.success!==true)throw new Error(d.error||"Could not load your eSIMs.");
+ if(!Array.isArray(d.esims)||!d.esims.length){box.innerHTML='<div class="empty">You have not purchased an eSIM yet.</div>';return;}
+ box.innerHTML=d.esims.map(e=>'<article style="border:1px solid #e9e3f0;border-radius:14px;padding:13px;margin-bottom:10px"><strong>'+esc(e.package_name)+'</strong><div style="font-size:10px;color:#82778f;margin:6px 0">'+esc(e.location_name||"Travel eSIM")+' · '+esc(e.esim_status||e.status)+'</div>'+(e.qr_code?'<a href="'+esc(e.qr_code)+'" target="_blank" rel="noopener">Open QR code</a>':'')+(e.activation_code?'<div style="font-size:10px;word-break:break-all;margin-top:8px">Activation: '+esc(e.activation_code)+'</div>':'')+(e.iccid?'<div style="font-size:10px;margin-top:5px">ICCID: '+esc(e.iccid)+'</div>':'')+'</article>').join("");
+ }catch(e){box.innerHTML='<div class="empty">'+esc(e.message||"Could not load eSIMs.")+'</div>';}
+}
 function renderCountries(){
  const q=countrySearch.value.trim().toLowerCase();
  const current=countrySelect.value;
@@ -132,7 +159,7 @@ function renderPlans(){
  if(!selected||!selected.plans.length){
   catalogue.innerHTML='<div class="empty">There are currently no eSIM packages listed for this country.</div>';return;
  }
- catalogue.innerHTML='<div class="country-summary">'+(selected.location_logo?'<img class="flag" src="'+esc(selected.location_logo)+'" alt="" loading="lazy">':'')+'<div><h2>'+esc(selected.location_name)+'</h2><small>'+esc(selected.location_code)+' · '+selected.plans.length+' available packages</small></div></div><div class="plan-list">'+selected.plans.map(p=>'<article class="plan-row"><div class="plan-data"><strong>'+esc(p.data_gb)+'</strong><small>GB DATA</small></div><div class="plan-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.duration)+' '+esc(p.duration_unit)+' · '+esc(p.speed||"Network speed varies")+'</small><div class="pills">'+(p.sms_supported?'<span class="pill">SMS</span>':'')+(p.topup_supported?'<span class="pill">Top-up</span>':'<span class="pill muted">No top-up</span>')+'</div></div><div class="plan-price">'+money(p.selling_price_ngn)+'</div></article>').join("")+'</div>';
+ catalogue.innerHTML='<div class="country-summary">'+(selected.location_logo?'<img class="flag" src="'+esc(selected.location_logo)+'" alt="" loading="lazy">':'')+'<div><h2>'+esc(selected.location_name)+'</h2><small>'+esc(selected.location_code)+' · '+selected.plans.length+' available packages</small></div></div><div class="plan-list">'+selected.plans.map(p=>'<article class="plan-row"><div class="plan-data"><strong>'+esc(p.data_gb)+'</strong><small>GB DATA</small></div><div class="plan-info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.duration)+' '+esc(p.duration_unit)+' · '+esc(p.speed||"Network speed varies")+'</small><div class="pills">'+(p.sms_supported?'<span class="pill">SMS</span>':'')+(p.topup_supported?'<span class="pill">Top-up</span>':'<span class="pill muted">No top-up</span>')+'</div></div><div class="plan-price">'+money(p.selling_price_ngn)+'</div><button class="refresh" data-buy-plan="'+Number(p.id)+'" style="padding:9px 11px;font-size:10px">Buy</button></article>').join("")+'</div>';
 }
 async function load(){
  refresh.disabled=true;refresh.textContent="…";
@@ -153,11 +180,13 @@ async function load(){
  }finally{refresh.disabled=false;refresh.textContent="Refresh"}
 }
 refresh.addEventListener("click",load);
+document.getElementById("loadMyEsims").addEventListener("click",loadMyEsims);
+catalogue.addEventListener("click",async e=>{const b=e.target.closest("[data-buy-plan]");if(!b)return;b.disabled=true;try{await buyPlan(b.dataset.buyPlan);}catch(err){alert(err.message||"Purchase failed.");}finally{b.disabled=false;}});
 countrySelect.addEventListener("change",renderPlans);
 countrySearch.addEventListener("input",renderCountries);
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return}
- try{await user.reload();if(!user.emailVerified){await signOut(auth);location.replace("login.html");return}load()}
+ try{await user.reload();if(!user.emailVerified){await signOut(auth);location.replace("login.html");return}signedInUser=user;load()}
  catch(e){console.error("eSIM account verification failed",e);await signOut(auth);location.replace("login.html")}
 });
 </script>

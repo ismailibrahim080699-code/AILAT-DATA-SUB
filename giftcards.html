@@ -42,7 +42,7 @@ footer{text-align:center;color:#8b7da4;font-size:11px;padding:18px}
 <div class="filters"><select id="country"><option value="">All countries</option></select><select id="currency"><option value="">All currencies</option></select></div>
 <div id="plans" class="grid"><div class="status">Loading gift-card catalogue...</div></div>
 </div>
-<div class="note"><b>Purchases are not active yet.</b> Gift-card purchase requires Tier 2 verification and a secure AILAT DATA SUB wallet/PIN approval flow. No payment will be taken on this page.</div>
+<div class="note"><b>Purchases are temporarily disabled.</b> BilalSadaSub's documented purchase response does not yet confirm how the actual gift-card code is delivered. AILAT DATA SUB will not debit your wallet until code delivery and reconciliation are verified.</div>
 </section>
 <section id="sellPanel" class="hidden">
 <div class="panel lock"><h3 class="section-title">Sell / Exchange a Gift Card</h3>
@@ -69,7 +69,7 @@ const root=$("plans");root.replaceChildren();if(!list.length){const empty=docume
 list.forEach(p=>{const card=document.createElement("article");card.className="gift";const top=document.createElement("div");top.className="gift-top";const info=document.createElement("div"),name=document.createElement("h3"),meta=document.createElement("div"),rate=document.createElement("div");
 name.textContent=p.name;meta.className="muted";meta.textContent=[p.category,p.country,p.currency].filter(Boolean).join(" · ");rate.className="rate";rate.textContent=naira(p.selling_rate)+" per "+p.currency;info.append(name,meta);top.append(info,rate);
 const price=document.createElement("div");price.className="price";const minPrice=naira(Number(p.local_min)*Number(p.selling_rate)),maxPrice=naira(Number(p.local_max)*Number(p.selling_rate));price.textContent=p.is_range?"Allowed value: "+p.currency+" "+p.local_min+" – "+p.local_max+" · You pay about "+minPrice+" – "+maxPrice:"Value: "+p.currency+" "+p.local_max+" · You pay about "+maxPrice;
-const btn=document.createElement("button");btn.className="buy";btn.disabled=true;btn.textContent="Buy unavailable — Tier 2 required";card.append(top,price,btn);root.append(card)});
+const btn=document.createElement("button");btn.className="buy";btn.disabled=true;btn.textContent="Purchases temporarily disabled";card.append(top,price,btn);root.append(card)});
 }
 async function load(){try{const u=await userReady(),token=await u.getIdToken(true);const r=await fetch(API+"?action=giftcard_plans",{headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok||!data.success)throw new Error(data.error||"Catalogue unavailable.");
 allPlans=Array.isArray(data.plans)?data.plans:[];setOptions("country",allPlans.map(p=>p.country),"All countries");setOptions("currency",allPlans.map(p=>p.currency),"All currencies");render();$("pageStatus").textContent=allPlans.length?allPlans.length+" gift-card variants loaded.":"No gift-card variants are currently available.";

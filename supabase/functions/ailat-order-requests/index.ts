@@ -592,8 +592,16 @@ Deno.serve(async (req: Request) => {
       const supplierStatus=String(supplierResult.status??"").toLowerCase();
       const supplierMessage=String(supplierResult.message??"Bilalsadasub response received").slice(0,220);
       if(supplierResponse.ok&&["success","successful","completed"].includes(supplierStatus)) {
+        const reportedUnits=Number(supplierResult.units);
+        if(!Number.isFinite(reportedUnits)||reportedUnits!==totalPages) {
+          await supabase.rpc("ailat_mark_order_processing",{p_order_request_id:orderId,
+            p_provider_message:"Bilalsadasub reported SMS success but returned units did not match the reviewed campaign pages; reconciliation required."});
+          return reply({success:true,order_request:order,payment_status:"charged",charged_amount:customerCharge,
+            fulfillment_status:"processing",recipients:phones.length,
+            notice:"Supplier reported success, but the charged SMS page count could not be reconciled. Do not retry; contact support."},202);
+        }
         const saved={...customerRecord,fulfillment_status:"success",
-          supplier_message:supplierMessage,supplier_units:supplierResult.units??null,
+          supplier_message:supplierMessage,supplier_units:reportedUnits,
           supplier_new_balance:supplierResult.newbal??null,
           supplier_request_id:supplierPayload["request-id"]};
         const {error:saveError}=await supabase.from("service_order_requests").update({customer_data:saved})

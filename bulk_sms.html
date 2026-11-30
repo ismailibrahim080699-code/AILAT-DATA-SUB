@@ -30,7 +30,7 @@ input[type=checkbox]{width:auto;accent-color:#6d28d9;margin:0 7px 0 0}
 <body>
 <header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
 <main><section class="card">
-<div class="hero"><div class="icon" aria-hidden="true">✉</div><h1>Bulk SMS</h1><p class="sub">Create and review a BilalSadaSub SMS campaign</p><span class="status" id="serviceStatus">BILALSADASUB API · ₦110 / PAGE</span></div>
+<div class="hero"><div class="icon" aria-hidden="true">✉</div><h1>Bulk SMS</h1><p class="sub">Create and review a BilalSadaSub SMS campaign</p><span class="status" id="serviceStatus">BILALSADASUB API · ₦100 COST + ₦10 AILAT MARGIN / PAGE</span></div>
 <form id="serviceForm" novalidate>
 <div class="section">
 <p class="section-title">Campaign details</p>
@@ -55,7 +55,7 @@ input[type=checkbox]{width:auto;accent-color:#6d28d9;margin:0 7px 0 0}
 <div class="price-line"><span>Message encoding</span><strong id="pEncoding">—</strong></div>
 <div class="price-line"><span>Pages per recipient</span><strong id="pPagesEach">0</strong></div>
 <div class="price-line"><span>Total SMS pages</span><strong id="pTotalPages">0</strong></div>
-<div class="price-line" id="supplierCostRow"><span>BilalSadaSub cost (estimate)</span><strong id="pSupplierCost">Not confirmed</strong></div>
+<div class="price-line" id="supplierCostRow"><span>BilalSadaSub cost per page</span><strong id="pSupplierCost">Not confirmed</strong></div>
 <div class="price-line"><span>Customer charge</span><strong id="pCustomerCharge">Not configured</strong></div>
 <div class="price-line" id="grossProfitRow"><span>AILAT gross profit</span><strong id="pGrossProfit">Not available</strong></div>
 <div class="notice warn" id="priceNotice">Review the amount that will be deducted from your wallet before approving.</div><div class="actions" id="sendActions" hidden><button class="primary" id="fingerprintBtn" type="button">Send with Fingerprint</button><button class="secondary" id="pinBtn" type="button">Send with Transaction PIN</button></div><div id="sendResult" role="status" aria-live="polite"></div>
@@ -154,7 +154,7 @@ form.addEventListener("submit",async event=>{
   $("pSupplierCost").textContent=money(result.supplier_cost);
   $("pCustomerCharge").textContent=money(result.customer_charge);
   $("pGrossProfit").textContent=money(result.gross_profit);
-  $("priceNotice").textContent=result.message+" AILAT markup: ₦10 per page. Wallet charge requires your Transaction PIN or fingerprint approval.";
+  $("priceNotice").textContent=result.message+" AILAT markup: ₦10 per SMS page. Wallet charge requires your Transaction PIN or fingerprint approval.";
   preview.style.display="block";
   sendActions.hidden=!result.sending_enabled||!result.wallet_charge_enabled;
   showSend("info","Review the campaign total. No SMS has been sent and no wallet money has been deducted yet. Approve only if the recipients and message are correct.");

@@ -241,3 +241,73 @@ footer{color:var(--ailat-muted)!important}
 .wallet-icon,.wallet-icon *,.service .icon svg,.ico svg{color:#fff!important;stroke:currentColor!important}
 .info-card a,.info-card strong,.info-card span,.info-card p,
 .wallet a,.wallet strong,.wallet span,.wallet p{color:#fff!important}
+
+
+/* AILAT DATA SUB — unified inner-page chrome (visual-only; preserve service logic) */
+header{
+ position:relative!important;
+}
+header img[alt="AILAT DATA SUB"],
+header img[src*="ailat-logo"],
+header img[src*="ailat-data-sub-logo"],
+header img.brand-mark{
+ display:none!important;
+}
+header a[href*="dashboard.html"],
+header a.back,
+header a.top-back{
+ position:absolute!important;
+ z-index:20!important;
+ top:16px!important;
+ left:16px!important;
+ width:42px!important;
+ min-width:42px!important;
+ height:42px!important;
+ min-height:42px!important;
+ padding:0!important;
+ margin:0!important;
+ display:grid!important;
+ place-items:center!important;
+ border:1px solid #e2b84f55!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#173a5e,#0b2441)!important;
+ color:#f5d98f!important;
+ box-shadow:0 5px 14px #07152f22!important;
+ text-decoration:none!important;
+ font-size:0!important;
+ line-height:1!important;
+}
+header a[href*="dashboard.html"]::before,
+header a.back::before,
+header a.top-back::before{
+ content:"‹";
+ display:block;
+ color:#f5d98f!important;
+ font-family:Arial,sans-serif!important;
+ font-size:32px!important;
+ font-weight:500!important;
+ line-height:1!important;
+ transform:translateY(-2px);
+}
+header a[href*="dashboard.html"]:hover,
+header a.back:hover,
+header a.top-back:hover{
+ background:linear-gradient(145deg,#214d77,#102d52)!important;
+ transform:translateY(-1px);
+}
+header a[href*="dashboard.html"]:focus-visible,
+header a.back:focus-visible,
+header a.top-back:focus-visible{
+ outline:3px solid #e2b84f!important;
+ outline-offset:3px!important;
+}
+@media(max-width:480px){
+ header a[href*="dashboard.html"],
+ header a.back,
+ header a.top-back{
+  top:13px!important;left:13px!important;
+  width:40px!important;min-width:40px!important;
+  height:40px!important;min-height:40px!important;
+  border-radius:13px!important;
+ }
+}

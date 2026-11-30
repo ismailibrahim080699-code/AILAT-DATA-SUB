@@ -37,7 +37,7 @@ footer{text-align:center;color:#8b7da4;font-size:11px;padding:18px}
 <section id="buyPanel">
 <div class="panel">
 <h3 class="section-title">Available gift cards</h3>
-<p class="muted">Live catalogue from BilalSadaSub. Naira estimate = foreign amount × selling rate.</p>
+<p class="muted">Live catalogue from BilalSadaSub. Customer price includes AILAT DATA SUB's approved 5% margin.</p>
 <input id="search" type="search" placeholder="Search Amazon, Steam, iTunes...">
 <div class="filters"><select id="country"><option value="">All countries</option></select><select id="currency"><option value="">All currencies</option></select></div>
 <div id="plans" class="grid"><div class="status">Loading gift-card catalogue...</div></div>
@@ -67,8 +67,8 @@ function render(){const q=$("search").value.trim().toLowerCase(),country=$("coun
 const list=allPlans.filter(p=>(!q||(p.name+" "+p.category+" "+p.country+" "+p.currency).toLowerCase().includes(q))&&(!country||p.country===country)&&(!currency||p.currency===currency));
 const root=$("plans");root.replaceChildren();if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No matching gift cards found.";root.append(empty);return}
 list.forEach(p=>{const card=document.createElement("article");card.className="gift";const top=document.createElement("div");top.className="gift-top";const info=document.createElement("div"),name=document.createElement("h3"),meta=document.createElement("div"),rate=document.createElement("div");
-name.textContent=p.name;meta.className="muted";meta.textContent=[p.category,p.country,p.currency].filter(Boolean).join(" · ");rate.className="rate";rate.textContent=naira(p.selling_rate)+" / "+p.currency;info.append(name,meta);top.append(info,rate);
-const price=document.createElement("div");price.className="price";price.textContent=p.is_range?"Allowed value: "+p.currency+" "+p.local_min+" – "+p.local_max:"Fixed value: "+p.currency+" "+p.local_max;
+name.textContent=p.name;meta.className="muted";meta.textContent=[p.category,p.country,p.currency].filter(Boolean).join(" · ");rate.className="rate";rate.textContent=naira(p.selling_rate)+" per "+p.currency;info.append(name,meta);top.append(info,rate);
+const price=document.createElement("div");price.className="price";const minPrice=naira(Number(p.local_min)*Number(p.selling_rate)),maxPrice=naira(Number(p.local_max)*Number(p.selling_rate));price.textContent=p.is_range?"Allowed value: "+p.currency+" "+p.local_min+" – "+p.local_max+" · You pay about "+minPrice+" – "+maxPrice:"Value: "+p.currency+" "+p.local_max+" · You pay about "+maxPrice;
 const btn=document.createElement("button");btn.className="buy";btn.disabled=true;btn.textContent="Buy unavailable — Tier 2 required";card.append(top,price,btn);root.append(card)});
 }
 async function load(){try{const u=await userReady(),token=await u.getIdToken(true);const r=await fetch(API+"?action=giftcard_plans",{headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok||!data.success)throw new Error(data.error||"Catalogue unavailable.");

@@ -257,6 +257,10 @@ function renderTransactions(items){
   const type = safe(item.type || "Transaction");
   const rawStatus = String(item.status || "unknown").toLowerCase();
   const customer = item.customer_data && typeof item.customer_data === "object" ? item.customer_data : {};
+  const isBulkSms = /bulk.?sms/i.test(type) || Array.isArray(customer.phones);
+  const smsRecipients = Array.isArray(customer.phones) ? customer.phones.length : Number(customer.recipients || 0);
+  const smsPages = Number(customer.total_pages ?? customer.billed_pages ?? customer.supplier_units ?? 0);
+  const smsSender = customer.sender_id ? String(customer.sender_id) : "";
   const network = customer.network ? String(customer.network).toUpperCase() : "";
   const phone = customer.phone ? String(customer.phone) : "";
   const bundle = customer.bundle ? String(customer.bundle) : "";
@@ -286,6 +290,10 @@ function renderTransactions(items){
   const providerNetworkId = item.supplier_network_id ?? customer.provider_network_id;
   const dispatchState = item.provider_dispatch_status || customer.provider_dispatch_status || "not_sent";
   const detailRows = [
+   isBulkSms ? `<div>Sender ID: ${safe(smsSender || "—")}</div>` : "",
+   isBulkSms ? `<div>SMS recipients: ${safe(smsRecipients || "—")}</div>` : "",
+   isBulkSms ? `<div>SMS pages: ${safe(smsPages || "—")}</div>` : "",
+   isBulkSms && customer.fulfillment_status === "success" ? `<div style="color:#17663b;font-weight:700">Supplier confirmed: SMS sent successfully</div>` : "",
    network ? `<div>Network: ${safe(network)}</div>` : "",
    phone ? `<div>Phone: ${safe(phone)}</div>` : "",
    bundle ? `<div>Bundle: ${safe(bundle)}</div>` : "",
@@ -322,6 +330,8 @@ function renderTransactions(items){
    cancelled:"Cancelled",
    unknown:"Status Unavailable"
   })[rawStatus] || "Status Unavailable";
+  const displayStatusLabel = isBulkSms && ["completed","success","successful"].includes(rawStatus)
+   ? "SMS Sent Successfully" : statusLabel;
   const amount = item.amount === null || item.amount === undefined || item.amount === ""
    ? "—"
    : formatAmount(item.amount);
@@ -341,7 +351,7 @@ function renderTransactions(items){
      ${item.reference ? `<div>Reference: ${safe(item.reference)}</div>` : ""}
     </div>
 
-    <span class="status ${safe(statusClass)}">${safe(statusLabel)}</span>
+    <span class="status ${safe(statusClass)}">${safe(displayStatusLabel)}</span>
    ${item.is_request && item.reference ? `<div style="margin-top:12px"><button class="check-order" type="button" data-reference="${safe(item.reference)}" style="display:block;width:100%;border:0;border-radius:10px;padding:13px 16px;background:#6d28d9;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Check Order Status</button></div>` : ""}
    </div>
   `;

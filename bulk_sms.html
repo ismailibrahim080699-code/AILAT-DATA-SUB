@@ -22,13 +22,58 @@ input[type=checkbox]{width:auto;accent-color:#6d28d9;margin:0 7px 0 0}
 #sendResult.info{display:block;background:#f3efff;color:#4c1d95}
 #sendResult.success{display:block;background:#e9f8ef;color:#17663b}
 #sendResult.error{display:block;background:#fff0f0;color:#a61b1b}footer{text-align:center;padding:20px;color:#9589ac;font-size:11px}@media(max-width:390px){.actions{grid-template-columns:1fr}.stats{gap:5px}.stat strong{font-size:16px}}
+
+/* AILAT DATA SUB — premium Bulk SMS page refresh */
+body{background:radial-gradient(ellipse at 10% 0%,#e9ddff 0,transparent 38%),linear-gradient(180deg,#f7f4ff 0%,#f4f1fa 100%);color:#21143b}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px max(4%,calc((100% - 760px)/2));background:linear-gradient(125deg,#24103f 0%,#4b1e83 52%,#7542c5 100%);box-shadow:0 12px 30px #32105c24}
+header img{width:174px!important;height:58px!important;max-height:58px!important;object-fit:contain!important;object-position:left center!important;margin:0!important}
+header .top-back{order:2;flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;font-size:27px;border:1px solid #ffffff40;background:#ffffff16;border-radius:14px;box-shadow:0 5px 14px #16052c22}
+main{width:min(94%,760px);margin:28px auto 36px}
+.card{padding:0;overflow:hidden;border:1px solid #e8def7;border-radius:26px;box-shadow:0 22px 60px #29104b16;background:#fff}
+.hero{position:relative;overflow:hidden;text-align:left;padding:30px 28px 26px;background:linear-gradient(125deg,#2b124c 0%,#55249a 58%,#7540c5 100%);color:#fff}
+.hero:after{content:"";position:absolute;width:240px;height:240px;right:-95px;top:-135px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 32px #ffffff0c,0 0 0 68px #ffffff08}
+.hero .icon{width:56px;height:56px;margin:0 0 17px;border-radius:17px;background:#ffffff1c;color:#fff;border:1px solid #ffffff28;position:relative;z-index:1}
+.hero h1{font-size:clamp(25px,4vw,31px);font-weight:850;letter-spacing:-.6px;margin:0 0 8px;position:relative;z-index:1}
+.hero .sub{color:#e9def8;font-size:13px;max-width:440px;position:relative;z-index:1}
+.hero .status{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;margin:18px 0 0;padding:8px 12px;border:1px solid #ffffff28;border-radius:30px;background:#ffffff16;color:#f8eaff;font-size:10px;letter-spacing:.5px}
+form{padding:0 22px}
+.section{margin:20px 0 18px;padding:22px;background:#fbfaff;border:1px solid #ece5f7;border-radius:19px}
+.section-title{font-size:15px;color:#291544;margin-bottom:12px}
+label{color:#3d2a56;font-size:13px;margin:17px 0 8px}
+input:not([type=checkbox]),textarea{border:1px solid #e3d9ef;border-radius:13px;padding:14px 15px;font:14px/1.45 Inter,Arial,sans-serif;transition:border-color .15s,box-shadow .15s;background:#fff}
+input:not([type=checkbox]):focus,textarea:focus{outline:0;border-color:#8956d2;box-shadow:0 0 0 4px #8b5bd21a}
+textarea{min-height:104px}
+.hint{font-size:11px;color:#887b9b}
+.stats{gap:10px;margin-top:17px}
+.stat{border:1px solid #ebe3f5;border-radius:14px;padding:13px 8px;background:#fff}
+.stat strong{font-size:20px;color:#55249a}
+.stat span{font-size:10px;color:#857a96}
+.checkline{padding:13px 14px;border:1px solid #e8e0f2;border-radius:13px;background:#fff;line-height:1.65}
+.actions{gap:11px;margin-top:18px}
+button{border-radius:13px;min-height:48px;font-weight:800;transition:transform .15s,filter .15s}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(120deg,#54219b,#7c3aed);box-shadow:0 8px 18px #55249a25}
+.secondary{background:#eee7f8;color:#4a2774}
+.preview{margin:0 22px 20px;padding:21px;border:1px solid #e6dcf3;border-radius:19px;background:linear-gradient(180deg,#fff,#fcfaff)}
+.preview h2{font-size:17px;color:#291544;margin-bottom:14px}
+.price-line{font-size:13px;padding:11px 0;border-bottom:1px solid #f0eaf7}
+.price-line strong{color:#2d1946}
+.notice{margin:0 22px 22px;padding:15px 16px;border-radius:14px;border:1px solid #e8def5;background:#f7f2ff;color:#553487;font-size:12px;line-height:1.75}
+.notice.warn{background:#fff8e9;border-color:#f3e2bd;color:#805300}
+#sendResult{font-weight:650;border-radius:13px;padding:14px}
+#sendResult.success{background:#eaf8ef;border:1px solid #ccebd6;color:#17663b}
+#sendResult.error{background:#fff0f0;border:1px solid #f5d1d1;color:#a61b1b}
+#sendResult.info{background:#f2edff;border:1px solid #e2d6fb;color:#4c1d95}
+footer{color:#8d829d;padding:20px 12px 28px}
+@media(min-width:700px){.stats{gap:14px}.section{padding:26px}.hero{padding:36px 34px 30px}}
+@media(max-width:520px){header{padding:14px 5%}header img{width:148px!important;height:52px!important}.top-back{width:40px!important;height:40px!important}main{width:94%;margin:18px auto 28px}.hero{padding:24px 20px 22px}form{padding:0 12px}.section{padding:17px;margin:14px 0}.preview{margin:0 12px 14px;padding:17px}.notice{margin:0 12px 14px}.actions{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px 5px}.stat strong{font-size:18px}}
 </style>
 <link rel="stylesheet" href="assets/ailat-popups.css?v=1">
 
 <link rel="stylesheet" href="assets/ailat-theme.css?v=3">
 </head>
 <body>
-<header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="display:block;width:min(190px,58vw);height:68px;object-fit:contain;margin:0 auto 10px" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
+<header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
 <main><section class="card">
 <div class="hero"><div class="icon" aria-hidden="true">✉</div><h1>Bulk SMS</h1><p class="sub">Create and review a BilalSadaSub SMS campaign</p><span class="status" id="serviceStatus">BILALSADASUB API · ₦100 COST + ₦10 AILAT MARGIN / PAGE</span></div>
 <form id="serviceForm" novalidate>

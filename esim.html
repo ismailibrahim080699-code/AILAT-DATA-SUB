@@ -136,8 +136,25 @@ async function loadMyEsims(){
  try{const r=await fetch(API+"?action=my-esims",{headers:await authHeaders(),cache:"no-store"});const d=await r.json();
  if(!r.ok||d.success!==true)throw new Error(d.error||"Could not load your eSIMs.");
  if(!Array.isArray(d.esims)||!d.esims.length){box.innerHTML='<div class="empty">You have not purchased an eSIM yet.</div>';return;}
- box.innerHTML=d.esims.map(e=>'<article style="border:1px solid #e9e3f0;border-radius:14px;padding:13px;margin-bottom:10px"><strong>'+esc(e.package_name)+'</strong><div style="font-size:10px;color:#82778f;margin:6px 0">'+esc(e.location_name||"Travel eSIM")+' · '+esc(e.esim_status||e.status)+'</div>'+(e.qr_code?'<a href="'+esc(e.qr_code)+'" target="_blank" rel="noopener">Open QR code</a>':'')+(e.activation_code?'<div style="font-size:10px;word-break:break-all;margin-top:8px">Activation: '+esc(e.activation_code)+'</div>':'')+(e.iccid?'<div style="font-size:10px;margin-top:5px">ICCID: '+esc(e.iccid)+'</div>':'')+'</article>').join("");
+ box.innerHTML=d.esims.map((e,i)=>{
+  const eligible=!!e.iccid&&e.topup_supported===true;
+  const opts=groups.flatMap(g=>g.plans.filter(p=>p.topup_supported)).map(p=>'<option value="'+Number(p.id)+'">'+esc(p.name)+' — '+money(p.selling_price_ngn)+'</option>').join("");
+  return '<article style="border:1px solid #e9e3f0;border-radius:14px;padding:13px;margin-bottom:10px"><strong>'+esc(e.package_name)+'</strong><div style="font-size:10px;color:#82778f;margin:6px 0">'+esc(e.location_name||"Travel eSIM")+' · '+esc(e.esim_status||e.status)+'</div>'+(e.qr_code?'<a href="'+esc(e.qr_code)+'" target="_blank" rel="noopener">Open QR code</a>':'')+(e.activation_code?'<div style="font-size:10px;word-break:break-all;margin-top:8px">Activation: '+esc(e.activation_code)+'</div>':'')+(e.iccid?'<div style="font-size:10px;margin-top:5px">ICCID: '+esc(e.iccid)+'</div>':'')+(eligible&&opts?'<div style="display:flex;gap:7px;margin-top:12px"><select id="esimTopup'+i+'" style="flex:1;min-width:0">'+opts+'</select><button class="refresh" data-topup="'+esc(e.reference)+'" data-select="esimTopup'+i+'">Top up</button></div>':'')+'</article>';
+ }).join("");
  }catch(e){box.innerHTML='<div class="empty">'+esc(e.message||"Could not load eSIMs.")+'</div>';}
+}
+async function topupPlan(reference,selectId){
+ const planId=Number(document.getElementById(selectId)?.value);
+ const p=groups.flatMap(g=>g.plans).find(x=>Number(x.id)===planId&&x.topup_supported===true);
+ if(!p)throw new Error("Choose a valid eSIM top-up bundle.");
+ const price=Number(p.selling_price_ngn);
+ if(!confirm("Top up this eSIM with "+p.name+" for "+money(price)+"?"))return;
+ const idempotency_key=crypto.randomUUID();
+ const intent={service_key:"esim_topup",idempotency_key,details:{operation:"topup",esim_reference:reference,plan_id:planId,selling_price_ngn:price}};
+ const authorization_token=await authorizePurchase(intent);
+ const d=await postEsim({action:"topup",esim_reference:reference,plan_id:planId,idempotency_key,authorization_token});
+ alert(d.notice||d.message||"Top-up request submitted.");
+ await loadMyEsims();
 }
 function renderCountries(){
  const q=countrySearch.value.trim().toLowerCase();
@@ -181,7 +198,14 @@ async function load(){
 }
 refresh.addEventListener("click",load);
 document.getElementById("loadMyEsims").addEventListener("click",loadMyEsims);
-catalogue.addEventListener("click",async e=>{const b=e.target.closest("[data-buy-plan]");if(!b)return;b.disabled=true;try{await buyPlan(b.dataset.buyPlan);}catch(err){alert(err.message||"Purchase failed.");}finally{b.disabled=false;}});
+catalogue.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-buy-plan]");if(!b)return;b.disabled=true;
+ try{await buyPlan(b.dataset.buyPlan);}catch(err){alert(err.message||"Purchase failed.");}finally{b.disabled=false;}
+});
+document.getElementById("myEsims").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-topup]");if(!b)return;b.disabled=true;
+ try{await topupPlan(b.dataset.topup,b.dataset.select);}catch(err){alert(err.message||"Top-up failed.");}finally{b.disabled=false;}
+});
 countrySelect.addEventListener("change",renderPlans);
 countrySearch.addEventListener("input",renderCountries);
 onAuthStateChanged(auth,async user=>{

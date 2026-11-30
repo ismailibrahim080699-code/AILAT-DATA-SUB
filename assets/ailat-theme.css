@@ -248,6 +248,8 @@ header{
  position:relative!important;
 }
 header img[alt="AILAT DATA SUB"],
+header img[src*="ailat-logo"],
+header img[src*="ailat-data-sub-logo"],
 header img.brand-mark{
  display:none!important;
 }

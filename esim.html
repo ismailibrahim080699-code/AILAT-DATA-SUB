@@ -78,6 +78,33 @@ input:focus,select:focus{border-color:#6d36bd}
 
 .footnote{font-size:10px;color:#8b8298;line-height:1.7;padding:3px 4px 20px}
 @media(min-width:560px){main{padding:24px 22px 50px}.panel{padding:19px}}
+
+/* AILAT eSIM premium visual refinement */
+body{background:radial-gradient(ellipse at 50% -8%,#eee4ff 0%,#f7f5fb 40%,#f4f2f8 100%)}
+header{padding-top:22px;padding-bottom:43px;border-radius:0 0 34px 34px;background:linear-gradient(135deg,#180a34 0%,#351064 42%,#6d35aa 78%,#8854c6 100%)}
+header h1{font-size:31px;line-height:1.12;margin-top:13px}
+header p{font-size:13px;line-height:1.75;color:#e9def9}
+.brand{width:150px;max-height:74px}
+main{padding-bottom:50px}
+.panel{border-radius:23px;border-color:#e9e1f3;box-shadow:0 12px 34px #2713450a}
+#catalogue.panel{padding-top:20px}
+.plan-list{gap:12px}
+.plan-row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;padding:15px;border-radius:19px;align-items:center}
+.plan-data{width:68px;flex-basis:68px;min-height:66px;display:flex;flex-direction:column;justify-content:center;border-radius:16px;background:linear-gradient(145deg,#f2e9ff,#e7d8fa);box-shadow:inset 0 1px #fff}
+.plan-info{min-width:0}
+.plan-info strong{font-size:13px;line-height:1.45}
+.plan-info small{font-size:10px;line-height:1.6}
+.plan-price{grid-column:3;grid-row:1;font-size:14px}
+.plan-row button.refresh{grid-column:3;grid-row:2;min-height:38px;padding:0 13px;font-size:11px;white-space:nowrap}
+.plan-info{grid-column:2;grid-row:1 / span 2}
+.country-summary{padding:17px;border-radius:18px;margin-bottom:16px}
+.country-summary h2{font-size:18px}
+.country-select-wrap select{font-size:14px}
+#myEsims article{border-radius:18px!important;border-color:#e8dff2!important;background:linear-gradient(135deg,#fff,#fcfaff);box-shadow:0 5px 16px #24134d08}
+#myEsims a{display:inline-block;color:#6428a5;font-weight:800;text-decoration:none;padding:8px 12px;background:#f3eaff;border-radius:11px}
+#myEsims a:hover{text-decoration:underline}
+.footnote{margin-top:4px;padding:8px 12px 24px;text-align:center;line-height:1.8}
+@media(max-width:430px){.plan-row{grid-template-columns:58px minmax(0,1fr) auto;gap:9px;padding:11px}.plan-data{width:58px;min-height:58px;flex-basis:58px}.plan-data strong{font-size:17px}.plan-price{font-size:12px}.plan-row button.refresh{padding:0 9px;min-height:35px;font-size:10px}.plan-info strong{font-size:11px}}
 </style>
 </head>
 <body>

@@ -216,9 +216,15 @@ a{
 Login
 </button>
 
-<button type="button" class="resend-button" id="resendBtn">
-Resend Verification Email
+<button type="button" class="resend-button" id="resendBtn" style="display:none">
+Resend OTP Code
 </button>
+
+<div id="otpPanel" style="display:none;margin-top:14px">
+ <label for="otpCode">6-Digit Email Verification Code</label>
+ <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP">
+ <button type="button" class="login-button" id="verifyOtpBtn">Verify Email</button>
+</div>
 
 </form>
 
@@ -233,8 +239,11 @@ Don't have an account?
 
 <script type="module">
 import { app } from "./firebase.js";
-import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 const auth=getAuth(app);
+const otpPanel=document.getElementById("otpPanel"),otpCode=document.getElementById("otpCode"),verifyOtpBtn=document.getElementById("verifyOtpBtn"); let otpUser=null;
+const otpEndpoint="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp";
+async function otpCall(user,action,code){const token=await user.getIdToken(true);const response=await fetch(otpEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action,...(code?{code}:{})})});const data=await response.json().catch(()=>({success:false,error:"Invalid OTP response"}));if(!response.ok||!data.success)throw new Error(data.error||"OTP request failed.");return data;}
 const form=document.getElementById("loginForm"),button=document.getElementById("loginBtn"),passwordInput=document.getElementById("password"),togglePassword=document.getElementById("togglePassword"),resendBtn=document.getElementById("resendBtn"),formMessage=document.getElementById("formMessage");
 function showLoginMessage(message,type="error"){formMessage.textContent=message;formMessage.className="form-message show "+type;}
 togglePassword.addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";togglePassword.textContent=show?"🙈":"👁️";togglePassword.setAttribute("aria-label",show?"Hide password":"Show password");togglePassword.setAttribute("aria-pressed",String(show));});
@@ -340,8 +349,10 @@ form.addEventListener("submit",async event=>{
   const result=await signInWithEmailAndPassword(auth,email,password);signedInUser=result.user;
   await signedInUser.reload();
   if(!signedInUser.emailVerified){
-   try{await sendEmailVerification(signedInUser);showLoginMessage("Your email is not verified. A verification link has been sent. Check your inbox or spam folder.");resendBtn.style.display="block";}
-   finally{await signOut(auth);signedInUser=null;}
+   otpUser=signedInUser;
+   await otpCall(otpUser,"send_otp");
+   otpPanel.style.display="block";resendBtn.style.display="block";
+   showLoginMessage("Your email is not verified. A 6-digit OTP has been sent to your email.","success");
    return;
   }
   // Biometric login is temporarily bypassed to restore reliable account access.
@@ -359,13 +370,23 @@ form.addEventListener("submit",async event=>{
   else showLoginMessage(error.message||"Login could not be completed. Please try again.");
  }finally{button.disabled=false;button.textContent="Login";}
 });
+verifyOtpBtn.addEventListener("click",async()=>{
+ if(!otpUser){showLoginMessage("Sign in with email and password first.");return;}
+ const value=otpCode.value.trim();
+ if(!/^\d{6}$/.test(value)){showLoginMessage("Enter the 6-digit code.");return;}
+ verifyOtpBtn.disabled=true;verifyOtpBtn.textContent="Verifying...";
+ try{await otpCall(otpUser,"verify_otp",value);await otpUser.reload();await signOut(auth);otpUser=null;otpPanel.style.display="none";resendBtn.style.display="none";showLoginMessage("Email verified successfully. Please login again.","success");}
+ catch(e){showLoginMessage(e.message||"OTP verification failed.");}
+ finally{verifyOtpBtn.disabled=false;verifyOtpBtn.textContent="Verify Email";}
+});
 resendBtn.addEventListener("click",async()=>{
+ if(otpUser){resendBtn.disabled=true;try{await otpCall(otpUser,"send_otp");showLoginMessage("A new OTP has been sent.","success");}catch(e){showLoginMessage(e.message);}finally{resendBtn.disabled=false;}return;}
  const email=document.getElementById("email").value.trim(),password=passwordInput.value;
- if(!email||!password){showLoginMessage("Enter your email and password to resend the verification email.");return;}
+ if(!email||!password){showLoginMessage("Enter your email and password first.");return;}
  resendBtn.disabled=true;resendBtn.textContent="Sending...";
- try{const result=await signInWithEmailAndPassword(auth,email,password);await result.user.reload();if(result.user.emailVerified){await signOut(auth);showLoginMessage("Email already verified. You can now login.","success");resendBtn.style.display="none";}else{await sendEmailVerification(result.user);await signOut(auth);showLoginMessage("Verification email sent successfully. Check your inbox or spam folder.","success");}}
- catch(error){try{if(auth.currentUser)await signOut(auth);}catch(_){}showLoginMessage(error.code==="auth/invalid-credential"?"Incorrect email or password.":"Could not resend verification email. Please try again.");}
- finally{resendBtn.disabled=false;resendBtn.textContent="Resend Verification Email";}
+ try{const result=await signInWithEmailAndPassword(auth,email,password);await result.user.reload();if(result.user.emailVerified){await signOut(auth);showLoginMessage("Email already verified. You can now login.","success");resendBtn.style.display="none";}else{otpUser=result.user;await otpCall(otpUser,"send_otp");otpPanel.style.display="block";showLoginMessage("A 6-digit OTP has been sent to your email.","success");}}
+ catch(error){if(auth.currentUser&&!otpUser){try{await signOut(auth);}catch(_){}}showLoginMessage(error.code==="auth/invalid-credential"?"Incorrect email or password.":error.message||"Could not send OTP.");}
+ finally{resendBtn.disabled=false;resendBtn.textContent="Resend OTP Code";}
 });
 </script>
 

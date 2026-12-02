@@ -363,7 +363,7 @@ form.addEventListener("submit", async function(event){
   const otpSent = await otpSend.json();
   if(!otpSend.ok || !otpSent.success) throw new Error(otpSent.error || "Could not send verification code.");
   const enteredOtp = window.prompt("Aika lambar OTP mai lambobi 6 zuwa email ɗinka. Shigar da ita domin tabbatar da account:");
-  if(enteredOtp && /^\\d{6}$/.test(enteredOtp.trim())){
+  if(enteredOtp && /^\d{6}$/.test(enteredOtp.trim())){
    const verifyResponse = await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp", {
     method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+otpToken},
     body:JSON.stringify({action:"verify_otp",code:enteredOtp.trim()})
@@ -414,7 +414,7 @@ form.addEventListener("submit", async function(event){
   }
 
   if(createdUser && profileSaved && error.code !== "auth/email-already-in-use"){
-   showRegisterError("Your account details were saved, but the verification email could not be sent. Open Login and use Resend Verification Email.");
+   showRegisterError("Your account details were saved, but the OTP could not be sent. Open Login and use Resend OTP Code.");
   }else if(error.code === "auth/email-already-in-use"){
 
    showRegisterError("This email is already registered.",document.getElementById("email"));

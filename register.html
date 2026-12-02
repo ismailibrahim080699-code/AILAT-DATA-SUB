@@ -37,8 +37,10 @@ a{color:#6d28d9;text-decoration:none;font-weight:700}
 .ailat-dialog-mark{width:48px;height:5px;border-radius:9px;background:linear-gradient(90deg,#d7bd82,#b8944e);margin-bottom:18px}
 .ailat-dialog h2{margin:0 0 9px;font-size:20px;color:#14263f}
 .ailat-dialog p{margin:0 0 18px;color:#65738a;font-size:13px;line-height:1.6}
-.ailat-dialog input{width:100%;padding:15px;border:1px solid #d8d3e5;border-radius:12px;background:#fff;color:#14263f;font-size:22px;letter-spacing:7px;text-align:center;font-weight:800}
-.ailat-dialog input:focus{outline:none;border-color:#b8944e;box-shadow:0 0 0 4px #b8944e20}
+.ailat-otp-boxes{display:flex;justify-content:center;gap:9px;margin:4px 0 8px}
+.ailat-otp-boxes input{width:44px;height:52px;padding:0;border:1px solid #d8d3e5;border-radius:11px;background:#fff;color:#14263f;font-size:22px;letter-spacing:0;text-align:center;font-weight:800}
+.ailat-otp-boxes input:focus{outline:none;border-color:#b8944e;box-shadow:0 0 0 4px #b8944e20}
+@media(max-width:360px){.ailat-otp-boxes{gap:6px}.ailat-otp-boxes input{width:39px;height:48px}}
 .ailat-dialog-actions{display:flex;gap:10px;margin-top:18px}
 .ailat-dialog-actions button{flex:1;width:auto;margin:0;padding:13px 12px;border-radius:11px;font-size:13px}
 .ailat-dialog-secondary{background:#eef0f5;color:#334155;box-shadow:none}
@@ -138,7 +140,7 @@ Your password is securely handled by Firebase Authentication.
  <section class="ailat-dialog" role="dialog" aria-modal="true" aria-labelledby="ailatDialogTitle">
   <div class="ailat-dialog-mark"></div><h2 id="ailatDialogTitle">AILAT DATA SUB</h2>
   <p id="ailatDialogMessage"></p>
-  <input id="ailatDialogInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="display:none">
+  <div class="ailat-otp-boxes" id="ailatOtpBoxes" style="display:none" aria-label="6-digit verification code"></div>
   <div class="ailat-dialog-actions" id="ailatDialogActions"></div>
  </section>
 </div>
@@ -184,19 +186,27 @@ const referralInput = document.getElementById("referralCode");
 const dialogBackdrop=document.getElementById("ailatDialogBackdrop");
 const dialogTitle=document.getElementById("ailatDialogTitle");
 const dialogMessage=document.getElementById("ailatDialogMessage");
-const dialogInput=document.getElementById("ailatDialogInput");
+const otpBoxes=document.getElementById("ailatOtpBoxes");
 const dialogActions=document.getElementById("ailatDialogActions");
-function appDialog({title="AILAT DATA SUB",message="",input=false,confirm=false,placeholder="Enter 6-digit code",primary="Continue",secondary="Cancel"}){
+function appDialog({title="AILAT DATA SUB",message="",input=false,confirm=false,primary="Continue",secondary="Cancel"}){
  return new Promise(resolve=>{
   dialogTitle.textContent=title;dialogMessage.textContent=message;
-  dialogInput.style.display=input?"block":"none";dialogInput.value="";
-  dialogInput.placeholder=placeholder;dialogInput.required=input;
+  otpBoxes.style.display=input?"flex":"none";otpBoxes.innerHTML="";
+  if(input){
+   for(let i=0;i<6;i++){
+    const cell=document.createElement("input");cell.type="text";cell.inputMode="numeric";cell.maxLength=1;cell.autocomplete=i===0?"one-time-code":"off";cell.setAttribute("aria-label","Digit "+(i+1));
+    cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\\D/g,"").slice(-1);if(cell.value&&i<5)otpBoxes.children[i+1].focus();});
+    cell.addEventListener("keydown",event=>{if(event.key==="Backspace"&&!cell.value&&i>0)otpBoxes.children[i-1].focus();if(event.key==="ArrowLeft"&&i>0)otpBoxes.children[i-1].focus();if(event.key==="ArrowRight"&&i<5)otpBoxes.children[i+1].focus();});
+    cell.addEventListener("paste",event=>{const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);if(pasted){event.preventDefault();[...pasted].forEach((digit,index)=>{if(otpBoxes.children[index])otpBoxes.children[index].value=digit;});otpBoxes.children[Math.min(pasted.length,5)].focus();}});
+    otpBoxes.append(cell);
+   }
+  }
   dialogActions.innerHTML="";
   const close=value=>{dialogBackdrop.classList.remove("show");dialogActions.innerHTML="";resolve(value);};
   if(confirm){const cancel=document.createElement("button");cancel.type="button";cancel.className="ailat-dialog-secondary";cancel.textContent=secondary;cancel.onclick=()=>close(false);dialogActions.append(cancel);}
-  const ok=document.createElement("button");ok.type="button";ok.className="ailat-dialog-primary";ok.textContent=primary;ok.onclick=()=>close(input?dialogInput.value.trim():true);dialogActions.append(ok);
+  const ok=document.createElement("button");ok.type="button";ok.className="ailat-dialog-primary";ok.textContent=primary;ok.onclick=()=>close(input?[...otpBoxes.children].map(cell=>cell.value).join(""):true);dialogActions.append(ok);
   dialogBackdrop.classList.add("show");
-  if(input){setTimeout(()=>dialogInput.focus(),80);dialogInput.oninput=()=>{dialogInput.value=dialogInput.value.replace(/\\D/g,"").slice(0,6);};}
+  if(input)setTimeout(()=>otpBoxes.children[0]?.focus(),80);
  });
 }
 

@@ -30,6 +30,20 @@ button:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .links{text-align:center;margin-top:22px;font-size:13px;color:#817694}
 a{color:#6d28d9;text-decoration:none;font-weight:700}
 .note{font-size:11px;color:#9b92aa;text-align:center;margin:18px 0 0;line-height:1.5}
+
+.ailat-dialog-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,13,28,.72);backdrop-filter:blur(7px)}
+.ailat-dialog-backdrop.show{display:flex}
+.ailat-dialog{width:min(100%,390px);padding:26px 22px 20px;border:1px solid rgba(215,189,130,.45);border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f8f6ff 100%);box-shadow:0 24px 70px #0006;color:#14263f}
+.ailat-dialog-mark{width:48px;height:5px;border-radius:9px;background:linear-gradient(90deg,#d7bd82,#b8944e);margin-bottom:18px}
+.ailat-dialog h2{margin:0 0 9px;font-size:20px;color:#14263f}
+.ailat-dialog p{margin:0 0 18px;color:#65738a;font-size:13px;line-height:1.6}
+.ailat-dialog input{width:100%;padding:15px;border:1px solid #d8d3e5;border-radius:12px;background:#fff;color:#14263f;font-size:22px;letter-spacing:7px;text-align:center;font-weight:800}
+.ailat-dialog input:focus{outline:none;border-color:#b8944e;box-shadow:0 0 0 4px #b8944e20}
+.ailat-dialog-actions{display:flex;gap:10px;margin-top:18px}
+.ailat-dialog-actions button{flex:1;width:auto;margin:0;padding:13px 12px;border-radius:11px;font-size:13px}
+.ailat-dialog-secondary{background:#eef0f5;color:#334155;box-shadow:none}
+.ailat-dialog-primary{background:linear-gradient(110deg,#d7bd82,#b8944e);color:#fff}
+
 @media(max-width:420px){body{padding:18px 12px}.container{padding:28px 21px;border-radius:20px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=20261129">
@@ -120,6 +134,15 @@ Your password is securely handled by Firebase Authentication.
 
 </div>
 
+<div class="ailat-dialog-backdrop" id="ailatDialogBackdrop" role="presentation">
+ <section class="ailat-dialog" role="dialog" aria-modal="true" aria-labelledby="ailatDialogTitle">
+  <div class="ailat-dialog-mark"></div><h2 id="ailatDialogTitle">AILAT DATA SUB</h2>
+  <p id="ailatDialogMessage"></p>
+  <input id="ailatDialogInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="display:none">
+  <div class="ailat-dialog-actions" id="ailatDialogActions"></div>
+ </section>
+</div>
+
 <script type="module">
 
 import { app } from "./firebase.js";
@@ -158,6 +181,25 @@ const form = document.getElementById("registerForm");
 const button = document.getElementById("registerBtn");
 const errorBox = document.getElementById("formError");
 const referralInput = document.getElementById("referralCode");
+const dialogBackdrop=document.getElementById("ailatDialogBackdrop");
+const dialogTitle=document.getElementById("ailatDialogTitle");
+const dialogMessage=document.getElementById("ailatDialogMessage");
+const dialogInput=document.getElementById("ailatDialogInput");
+const dialogActions=document.getElementById("ailatDialogActions");
+function appDialog({title="AILAT DATA SUB",message="",input=false,confirm=false,placeholder="Enter 6-digit code",primary="Continue",secondary="Cancel"}){
+ return new Promise(resolve=>{
+  dialogTitle.textContent=title;dialogMessage.textContent=message;
+  dialogInput.style.display=input?"block":"none";dialogInput.value="";
+  dialogInput.placeholder=placeholder;dialogInput.required=input;
+  dialogActions.innerHTML="";
+  const close=value=>{dialogBackdrop.classList.remove("show");dialogActions.innerHTML="";resolve(value);};
+  if(confirm){const cancel=document.createElement("button");cancel.type="button";cancel.className="ailat-dialog-secondary";cancel.textContent=secondary;cancel.onclick=()=>close(false);dialogActions.append(cancel);}
+  const ok=document.createElement("button");ok.type="button";ok.className="ailat-dialog-primary";ok.textContent=primary;ok.onclick=()=>close(input?dialogInput.value.trim():true);dialogActions.append(ok);
+  dialogBackdrop.classList.add("show");
+  if(input){setTimeout(()=>dialogInput.focus(),80);dialogInput.oninput=()=>{dialogInput.value=dialogInput.value.replace(/\\D/g,"").slice(0,6);};}
+ });
+}
+
 function showRegisterError(message,field){errorBox.textContent=message;errorBox.classList.add("show");document.querySelectorAll("#registerForm input").forEach(input=>input.classList.remove("input-error"));if(field){field.classList.add("input-error");field.focus();field.scrollIntoView({behavior:"smooth",block:"center"});}}
 
 
@@ -362,21 +404,21 @@ form.addEventListener("submit", async function(event){
   });
   const otpSent = await otpSend.json();
   if(!otpSend.ok || !otpSent.success) throw new Error(otpSent.error || "Could not send verification code.");
-  const enteredOtp = window.prompt("Aika lambar OTP mai lambobi 6 zuwa email ɗinka. Shigar da ita domin tabbatar da account:");
-  if(enteredOtp && /^\d{6}$/.test(enteredOtp.trim())){
+  const enteredOtp = await appDialog({title:"Verify your email",message:"We sent a 6-digit verification code to your email address. Enter the code below to verify your AILAT DATA SUB account.",input:true,placeholder:"6-digit code",primary:"Verify email"});
+  if(enteredOtp && /^\d{6}$/.test(enteredOtp)){
    const verifyResponse = await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp", {
     method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+otpToken},
-    body:JSON.stringify({action:"verify_otp",code:enteredOtp.trim()})
+    body:JSON.stringify({action:"verify_otp",code:enteredOtp})
    });
    const verifyData = await verifyResponse.json();
-   if(!verifyResponse.ok || !verifyData.success) alert(verifyData.error || "OTP ba ta yi ba. Ka tabbatar da email daga Login.");
-   else alert("An tabbatar da email ɗinka cikin nasara.");
+   if(!verifyResponse.ok || !verifyData.success) await appDialog({title:"Verification failed",message:verifyData.error || "The code is invalid or has expired. Please try again.",primary:"OK"});
+   else await appDialog({title:"Email verified",message:"Your email address has been verified successfully.",primary:"Continue"});
   }else{
-   alert("An aika OTP. Ka shiga Login domin kammala tabbatar da email.");
+   await appDialog({title:"Verification code sent",message:"Your account has been created. Open Login and enter the 6-digit code to complete email verification.",primary:"Continue"});
   }
 
   let biometricMessage = "You can enable fingerprint later in Settings > Transaction Security.";
-  const wantsBiometric = window.confirm("Account created successfully!\n\nWould you like to set up fingerprint / device biometric now to approve transactions?\n\nChoose OK to set it up, or Cancel to do it later.");
+  const wantsBiometric = await appDialog({title:"Set up fingerprint",message:"Your account has been created. Would you like to set up fingerprint or device biometrics now to approve transactions?",confirm:true,primary:"Set up now",secondary:"Do it later"});
   if(wantsBiometric){
    try{
     button.textContent = "Setting up fingerprint...";
@@ -384,11 +426,11 @@ form.addEventListener("submit", async function(event){
     biometricMessage = biometricResult.message || "Fingerprint setup completed successfully.";
    }catch(biometricError){
     console.error("Registration biometric setup:",biometricError);
-    biometricMessage = "Fingerprint was not enabled now: " + biometricError.message + "\\nYou can enable it later in Settings > Transaction Security.";
+    biometricMessage = "Fingerprint setup was not completed: " + biometricError.message + " You can enable it later in Settings > Transaction Security.";
    }
   }
 
-  alert("Account created successfully. " + biometricMessage);
+  await appDialog({title:"Account created successfully",message:"Your AILAT DATA SUB account is ready. "+biometricMessage,primary:"Go to login"});
   try{await auth.signOut();}catch(signOutError){console.error("Post-registration sign out:",signOutError);}
   window.location.href = "login.html";
 

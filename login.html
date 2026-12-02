@@ -220,19 +220,22 @@ a{
 Login
 </button>
 
-<button type="button" class="resend-button" id="resendBtn" style="display:none">
-Resend OTP Code
-</button>
-
-<div id="otpPanel" style="display:none;margin-top:14px">
- <label for="otpCode">6-Digit Email Verification Code</label>
- <input id="otpCode" type="hidden"><div class="login-otp-boxes" id="loginOtpBoxes" aria-label="6-digit verification code"></div>
- <button type="button" class="login-button" id="verifyOtpBtn">Verify Email</button>
-</div>
-
+<button type="button" class="resend-button" id="resendBtn" style="display:none">Resend OTP Code</button>
 </form>
 
-<div class="links">
+<section id="otpPanel" class="container" style="display:none;text-align:center" aria-live="polite">
+ <div style="width:54px;height:5px;border-radius:8px;background:linear-gradient(90deg,#d7bd82,#b8944e);margin:0 auto 22px"></div>
+ <h2 style="color:#14263f;margin:0 0 10px;font-size:22px">Verify Your Email</h2>
+ <p style="color:#7b8494;font-size:13px;line-height:1.6;margin:0 0 22px">Enter the 6-digit verification code we sent to your email address.</p>
+ <input id="otpCode" type="hidden">
+ <div class="login-otp-boxes" id="loginOtpBoxes" aria-label="6-digit verification code"></div>
+ <p id="otpMessage" class="form-message" role="alert" aria-live="polite"></p>
+ <button type="button" class="login-button" id="verifyOtpBtn">Verify &amp; Continue</button>
+ <button type="button" class="resend-button" id="resendBtn" style="display:block">Resend Code</button>
+ <p style="font-size:12px;color:#8b93a1;margin:16px 0 0">Check your inbox and spam folder.</p>
+</section>
+
+<div class="links" id="loginLinks">
 Don't have an account?
 <a href="register.html">Register Now</a>
 </div>
@@ -245,7 +248,7 @@ Don't have an account?
 import { app } from "./firebase.js";
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 const auth=getAuth(app);
-const otpPanel=document.getElementById("otpPanel"),otpCode=document.getElementById("otpCode"),verifyOtpBtn=document.getElementById("verifyOtpBtn"); let otpUser=null;
+const otpPanel=document.getElementById("otpPanel"),otpCode=document.getElementById("otpCode"),verifyOtpBtn=document.getElementById("verifyOtpBtn"),otpMessage=document.getElementById("otpMessage"),loginLinks=document.getElementById("loginLinks"); let otpUser=null;
 const loginOtpBoxes=document.getElementById("loginOtpBoxes");
 for(let i=0;i<6;i++){
  const cell=document.createElement("input");cell.type="text";cell.inputMode="numeric";cell.maxLength=1;cell.autocomplete=i===0?"one-time-code":"off";cell.setAttribute("aria-label","Digit "+(i+1));
@@ -363,8 +366,9 @@ form.addEventListener("submit",async event=>{
   if(!signedInUser.emailVerified){
    otpUser=signedInUser;
    await otpCall(otpUser,"send_otp");
-   otpPanel.style.display="block";resendBtn.style.display="block";
-   showLoginMessage("Your email is not verified. A 6-digit OTP has been sent to your email.","success");
+   form.style.display="none";loginLinks.style.display="none";otpPanel.style.display="block";
+   otpMessage.textContent="A 6-digit verification code has been sent to your email.";otpMessage.className="form-message show success";
+   loginOtpBoxes.children[0]?.focus();
    return;
   }
   // Biometric login is temporarily bypassed to restore reliable account access.
@@ -387,12 +391,20 @@ verifyOtpBtn.addEventListener("click",async()=>{
  const value=otpCode.value.trim();
  if(!/^\d{6}$/.test(value)){showLoginMessage("Enter the 6-digit code.");return;}
  verifyOtpBtn.disabled=true;verifyOtpBtn.textContent="Verifying...";
- try{await otpCall(otpUser,"verify_otp",value);await otpUser.reload();await signOut(auth);otpUser=null;otpPanel.style.display="none";resendBtn.style.display="none";showLoginMessage("Email verified successfully. Please login again.","success");}
- catch(e){showLoginMessage(e.message||"OTP verification failed.");}
- finally{verifyOtpBtn.disabled=false;verifyOtpBtn.textContent="Verify Email";}
+ try{
+  await otpCall(otpUser,"verify_otp",value);
+  await otpUser.reload();
+  if(!otpUser.emailVerified)throw new Error("Email verification is still processing. Please try again.");
+  otpMessage.textContent="Email verified successfully. Signing you in...";
+  otpMessage.className="form-message show success";
+  window.location.replace("dashboard.html");
+ }catch(e){
+  otpMessage.textContent=e.message||"OTP verification failed.";
+  otpMessage.className="form-message show error";
+ }finally{verifyOtpBtn.disabled=false;verifyOtpBtn.textContent="Verify & Continue";}
 });
 resendBtn.addEventListener("click",async()=>{
- if(otpUser){resendBtn.disabled=true;try{await otpCall(otpUser,"send_otp");showLoginMessage("A new OTP has been sent.","success");}catch(e){showLoginMessage(e.message);}finally{resendBtn.disabled=false;}return;}
+ if(otpUser){resendBtn.disabled=true;resendBtn.textContent="Sending...";try{await otpCall(otpUser,"send_otp");otpMessage.textContent="A new 6-digit code has been sent to your email.";otpMessage.className="form-message show success";}catch(e){otpMessage.textContent=e.message;otpMessage.className="form-message show error";}finally{resendBtn.disabled=false;resendBtn.textContent="Resend Code";}return;}
  const email=document.getElementById("email").value.trim(),password=passwordInput.value;
  if(!email||!password){showLoginMessage("Enter your email and password first.");return;}
  resendBtn.disabled=true;resendBtn.textContent="Sending...";

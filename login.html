@@ -151,6 +151,10 @@ a{
 #ailatBioEmailAssist small{display:block;color:#e7edf6;line-height:1.45;margin-bottom:9px}
 
 
+.login-otp-boxes{display:flex;justify-content:center;gap:9px;margin:12px 0}
+.login-otp-boxes input{width:44px;height:52px;padding:0;border:1px solid #d8d3e5;border-radius:11px;background:#fff;color:#14263f;font-size:22px;letter-spacing:0;text-align:center;font-weight:800}
+.login-otp-boxes input:focus{outline:none;border-color:#b8944e;box-shadow:0 0 0 4px #b8944e20}
+@media(max-width:360px){.login-otp-boxes{gap:6px}.login-otp-boxes input{width:39px;height:48px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=20261129">
 <link rel="stylesheet" href="assets/ailat-popups.css?v=1">
@@ -222,7 +226,7 @@ Resend OTP Code
 
 <div id="otpPanel" style="display:none;margin-top:14px">
  <label for="otpCode">6-Digit Email Verification Code</label>
- <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP">
+ <input id="otpCode" type="hidden"><div class="login-otp-boxes" id="loginOtpBoxes" aria-label="6-digit verification code"></div>
  <button type="button" class="login-button" id="verifyOtpBtn">Verify Email</button>
 </div>
 
@@ -242,6 +246,14 @@ import { app } from "./firebase.js";
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 const auth=getAuth(app);
 const otpPanel=document.getElementById("otpPanel"),otpCode=document.getElementById("otpCode"),verifyOtpBtn=document.getElementById("verifyOtpBtn"); let otpUser=null;
+const loginOtpBoxes=document.getElementById("loginOtpBoxes");
+for(let i=0;i<6;i++){
+ const cell=document.createElement("input");cell.type="text";cell.inputMode="numeric";cell.maxLength=1;cell.autocomplete=i===0?"one-time-code":"off";cell.setAttribute("aria-label","Digit "+(i+1));
+ cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\\D/g,"").slice(-1);otpCode.value=[...loginOtpBoxes.children].map(x=>x.value).join("");if(cell.value&&i<5)loginOtpBoxes.children[i+1].focus();});
+ cell.addEventListener("keydown",event=>{if(event.key==="Backspace"&&!cell.value&&i>0)loginOtpBoxes.children[i-1].focus();if(event.key==="ArrowLeft"&&i>0)loginOtpBoxes.children[i-1].focus();if(event.key==="ArrowRight"&&i<5)loginOtpBoxes.children[i+1].focus();});
+ cell.addEventListener("paste",event=>{const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);if(pasted){event.preventDefault();[...pasted].forEach((digit,index)=>{if(loginOtpBoxes.children[index])loginOtpBoxes.children[index].value=digit;});otpCode.value=[...loginOtpBoxes.children].map(x=>x.value).join("");loginOtpBoxes.children[Math.min(pasted.length,5)].focus();}});
+ loginOtpBoxes.append(cell);
+}
 const otpEndpoint="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp";
 async function otpCall(user,action,code){const token=await user.getIdToken(true);const response=await fetch(otpEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action,...(code?{code}:{})})});const data=await response.json().catch(()=>({success:false,error:"Invalid OTP response"}));if(!response.ok||!data.success)throw new Error(data.error||"OTP request failed.");return data;}
 const form=document.getElementById("loginForm"),button=document.getElementById("loginBtn"),passwordInput=document.getElementById("password"),togglePassword=document.getElementById("togglePassword"),resendBtn=document.getElementById("resendBtn"),formMessage=document.getElementById("formMessage");

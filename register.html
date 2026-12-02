@@ -127,7 +127,7 @@ import { app } from "./firebase.js";
 import {
  getAuth,
  createUserWithEmailAndPassword,
- sendEmailVerification,
+
  deleteUser
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
@@ -353,9 +353,27 @@ form.addEventListener("submit", async function(event){
    }
   }
 
-  // SEND EMAIL VERIFICATION
-
-  await sendEmailVerification(result.user);
+  // Send a secure 6-digit OTP through the AILAT backend.
+  const otpToken = await createdUser.getIdToken(true);
+  const otpSend = await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp", {
+   method:"POST",
+   headers:{"Content-Type":"application/json",Authorization:"Bearer "+otpToken},
+   body:JSON.stringify({action:"send_otp"})
+  });
+  const otpSent = await otpSend.json();
+  if(!otpSend.ok || !otpSent.success) throw new Error(otpSent.error || "Could not send verification code.");
+  const enteredOtp = window.prompt("Aika lambar OTP mai lambobi 6 zuwa email ɗinka. Shigar da ita domin tabbatar da account:");
+  if(enteredOtp && /^\\d{6}$/.test(enteredOtp.trim())){
+   const verifyResponse = await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-email-otp", {
+    method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+otpToken},
+    body:JSON.stringify({action:"verify_otp",code:enteredOtp.trim()})
+   });
+   const verifyData = await verifyResponse.json();
+   if(!verifyResponse.ok || !verifyData.success) alert(verifyData.error || "OTP ba ta yi ba. Ka tabbatar da email daga Login.");
+   else alert("An tabbatar da email ɗinka cikin nasara.");
+  }else{
+   alert("An aika OTP. Ka shiga Login domin kammala tabbatar da email.");
+  }
 
   let biometricMessage = "You can enable fingerprint later in Settings > Transaction Security.";
   const wantsBiometric = window.confirm("Account created successfully!\n\nWould you like to set up fingerprint / device biometric now to approve transactions?\n\nChoose OK to set it up, or Cancel to do it later.");
@@ -370,7 +388,7 @@ form.addEventListener("submit", async function(event){
    }
   }
 
-  alert("Account created successfully! A verification email has been sent. Please verify your email before logging in.\\n\\n" + biometricMessage);
+  alert("Account created successfully. " + biometricMessage);
   try{await auth.signOut();}catch(signOutError){console.error("Post-registration sign out:",signOutError);}
   window.location.href = "login.html";
 

@@ -296,6 +296,7 @@ footer{color:#8290a2}
 
 <header>
  <div class="topbar">
+  <a class="brand-logo dashboard-wordmark" href="dashboard.html" aria-label="AILAT DATA SUB home"><span class="brand-emblem" aria-hidden="true"><i data-lucide="wifi"></i></span><span class="brand-wordmark"><strong>AILAT DATA SUB</strong><small>DIGITAL SERVICES</small></span></a>
   <button class="profile-button" onclick="openAccountMenu()" aria-label="Open account menu">
    <i data-lucide="user-round" id="defaultIcon"></i>
    <img id="topPhoto" alt="Profile">
@@ -311,7 +312,7 @@ footer{color:#8290a2}
 
 <div class="container">
 
- <section class="wallet">
+ <section class="wallet" id="wallet">
   <div class="wallet-top">
    <span class="wallet-label"><i data-lucide="wallet" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px"></i> WALLET OVERVIEW</span>
    <div class="wallet-actions">
@@ -362,8 +363,8 @@ footer{color:#8290a2}
   </div>
  </section>
 
- <div class="section-heading">
-  <h3>Our Services</h3>
+ <div class="section-heading" id="services">
+  <h3>Quick Data</h3>
   <span>Choose a service</span>
  </div>
 
@@ -452,7 +453,7 @@ footer{color:#8290a2}
   </a>
 
 </div>
- <button class="services-toggle" id="servicesToggle" type="button" aria-expanded="false" onclick="toggleMoreServices()">See More Services <i data-lucide="chevron-down"></i></button>
+ <button class="services-toggle" id="servicesToggle" type="button" aria-expanded="false" onclick="toggleMoreServices()">More Services <i data-lucide="chevron-down"></i></button>
 
 
  <section class="info-card">
@@ -465,6 +466,13 @@ footer{color:#8290a2}
  AILAT DATA SUB © 2026<br>
  All Rights Reserved
 </footer>
+
+<nav class="ailat-bottom-nav" id="ailatBottomNav" aria-label="Main navigation">
+ <a href="dashboard.html" class="active" aria-current="page"><i data-lucide="house"></i><span>Home</span></a>
+ <a href="#services"><i data-lucide="grid-2x2"></i><span>Services</span></a>
+ <a href="#wallet"><i data-lucide="wallet"></i><span>Wallet</span></a>
+ <a href="profile.html"><i data-lucide="user-round"></i><span>Profile</span></a>
+</nav>
 
 <div class="menu-overlay" id="menuOverlay"
  onclick="closeAccountMenu()"></div>
@@ -1042,6 +1050,56 @@ document.getElementById("removePhoto").addEventListener("click",function(){
 #ailatWelcomeCard .welcome-footer{font-size:12px;color:#7b8494;line-height:1.5;margin:0 0 16px}
 #ailatWelcomeOkay{width:100%;border:0;border-radius:12px;padding:15px 18px;background:linear-gradient(110deg,#d7bd82,#b8944e);color:#fff;font-size:15px;font-weight:900;box-shadow:0 7px 18px #b8944e35}
 @media(max-width:360px){#ailatWelcomeCard{padding:24px 17px 18px}#ailatWelcomeServices{gap:7px}#ailatWelcomeServices span{font-size:11px;padding:9px 8px}}
+
+/* AILAT DATA SUB — clean mobile-app layout inspired by the supplied reference */
+body{background:#f6f8f7!important;color:#172a25;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:#fff!important;color:#142820!important;padding:calc(13px + env(safe-area-inset-top)) 18px 18px!important;border:0!important;box-shadow:0 2px 14px #102f2510!important}
+header:before,header:after{display:none!important}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dashboard-wordmark{width:auto;max-width:none;gap:9px;color:#15372e}
+.dashboard-wordmark .brand-emblem{width:40px;height:40px;flex-basis:40px;border-radius:13px;background:linear-gradient(145deg,#123f35,#087b5b);border:1px solid #d8b85f;color:#f5d77e;box-shadow:none}
+.dashboard-wordmark .brand-emblem svg{width:21px;height:21px;stroke:currentColor}
+.dashboard-wordmark .brand-wordmark strong{font-size:14px;letter-spacing:.6px;color:#15372e}
+.dashboard-wordmark .brand-wordmark small{font-size:8px;letter-spacing:1.5px;color:#a27c2e}
+.profile-button{width:42px;height:42px;border-radius:50%;background:#eef5f1!important;border:1px solid #e0eae4!important;color:#1b5b48!important}
+.header-welcome{margin-top:16px!important}
+.header-welcome h2{font-size:22px!important;color:#172d26!important}
+.header-welcome p{font-size:12px!important;color:#7c8d85!important}
+.container{padding:15px 16px 25px!important;max-width:760px}
+.wallet{margin:0!important;padding:21px 19px 17px!important;border-radius:21px!important;background:linear-gradient(130deg,#087b5a 0%,#056447 58%,#034d3d 100%)!important;border:1px solid #d6b65f!important;box-shadow:0 12px 28px #064b3824!important;color:#fff!important}
+.wallet:after{width:190px!important;height:190px!important;right:-60px!important;top:-105px!important;border:1px solid #e7cb7a55!important;background:#ffffff08!important;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05!important}
+.wallet-label{font-size:11px!important;color:#f4e5b9!important;letter-spacing:1px!important}
+.wallet-icon{width:36px!important;height:36px!important;border-radius:12px!important;background:#ffffff16!important;border:1px solid #e4c56d!important;color:#fff!important}
+.wallet-caption{color:#d8e9df!important;margin-top:18px!important}
+.balance{color:#fff!important;font-size:clamp(32px,7vw,40px)!important;font-weight:900!important}
+.wallet-status{color:#d4e8dd!important}
+.wallet-actions-row{grid-template-columns:1.15fr 1fr 1fr!important;gap:7px!important}
+.wallet-primary,.wallet-secondary{min-height:43px!important;border-radius:12px!important;font-size:11px!important}
+.wallet-primary{background:#f2c95e!important;color:#173b30!important;box-shadow:none!important}
+.wallet-secondary{background:#ffffff12!important;border:1px solid #ffffff52!important;color:#fff!important}
+.advert-section{margin-top:23px!important}
+.advert-heading h3,.section-heading h3{color:#19352b!important}
+.section-heading{margin:23px 2px 13px!important}
+.section-heading h3{font-size:17px!important;font-weight:850!important}
+.section-heading span,.advert-heading span{color:#87958e!important}
+.services{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+.service{min-width:0!important;min-height:105px!important;padding:12px 5px 10px!important;border-radius:15px!important;background:#fff!important;border:1px solid #e7eee9!important;box-shadow:0 4px 13px #163c2b0b!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.service .icon{width:43px!important;height:43px!important;margin:0 0 8px!important;border-radius:13px!important;background:#eaf4ee!important;color:#087653!important;box-shadow:none!important}
+.service:nth-child(3n+2) .icon,.service:nth-child(3n) .icon{background:#eef5ef!important;color:#0b7655!important}
+.service .icon svg{width:21px!important;height:21px!important}
+.service p{font-size:10px!important;line-height:1.25!important;color:#233b31!important;font-weight:800!important}
+.services-toggle{display:flex!important;align-items:center;justify-content:center;gap:7px;width:100%;margin:13px 0 0!important;padding:12px!important;border:1px solid #dce9e1!important;border-radius:12px!important;background:#fff!important;color:#087653!important;font-weight:800!important}
+.info-card{background:#fff!important;border:1px solid #e5eee8!important;border-radius:16px!important;box-shadow:0 4px 14px #163c2b0a!important}
+.info-card h3{color:#183b2e!important}.info-card p{color:#74877d!important}
+footer{padding-bottom:20px!important;color:#8a9991!important}
+.ailat-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #e4ece7;box-shadow:0 -5px 20px #153b2a0c;backdrop-filter:blur(16px)}
+.ailat-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:46px;text-decoration:none;color:#94a29a;font-size:9px;font-weight:750}
+.ailat-bottom-nav a svg{width:20px;height:20px;stroke-width:2}
+.ailat-bottom-nav a.active,.ailat-bottom-nav a:active{color:#087653}
+.ailat-bottom-nav a.active svg{stroke-width:2.5}
+@media(min-width:700px){.container{padding-left:24px!important;padding-right:24px!important}.services{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ailat-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-left:1px solid #e4ece7;border-right:1px solid #e4ece7;border-radius:16px 16px 0 0}}
+@media(max-width:380px){.services{gap:7px!important}.service{min-height:98px!important}.service p{font-size:9px!important}.wallet{padding:18px 14px 15px!important}.wallet-primary,.wallet-secondary{font-size:10px!important}}
+
 </style>
 
 <div id="ailatWelcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="ailatWelcomeTitle">

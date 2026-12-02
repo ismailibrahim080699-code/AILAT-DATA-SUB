@@ -231,7 +231,7 @@ Login
  <div class="login-otp-boxes" id="loginOtpBoxes" aria-label="6-digit verification code"></div>
  <p id="otpMessage" class="form-message" role="alert" aria-live="polite"></p>
  <button type="button" class="login-button" id="verifyOtpBtn">Verify &amp; Continue</button>
- <button type="button" class="resend-button" id="resendBtn" style="display:block">Resend Code</button>
+ <button type="button" class="resend-button" id="resendBtn" style="display:block" disabled>Resend Code in 30s</button>
  <p style="font-size:12px;color:#8b93a1;margin:16px 0 0">Check your inbox and spam folder.</p>
 </section>
 
@@ -261,6 +261,17 @@ const otpEndpoint="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-e
 async function otpCall(user,action,code){const token=await user.getIdToken(true);const response=await fetch(otpEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action,...(code?{code}:{})})});const data=await response.json().catch(()=>({success:false,error:"Invalid OTP response"}));if(!response.ok||!data.success)throw new Error(data.error||"OTP request failed.");return data;}
 const form=document.getElementById("loginForm"),button=document.getElementById("loginBtn"),passwordInput=document.getElementById("password"),togglePassword=document.getElementById("togglePassword"),resendBtn=document.getElementById("resendBtn"),formMessage=document.getElementById("formMessage");
 function showLoginMessage(message,type="error"){formMessage.textContent=message;formMessage.className="form-message show "+type;}
+let resendCountdownTimer=null;
+function startOtpResendCountdown(seconds=30){
+ if(resendCountdownTimer)clearInterval(resendCountdownTimer);
+ let remaining=seconds;resendBtn.disabled=true;resendBtn.textContent="Resend Code in "+remaining+"s";
+ resendCountdownTimer=setInterval(()=>{
+  remaining--;
+  if(remaining<=0){clearInterval(resendCountdownTimer);resendCountdownTimer=null;resendBtn.disabled=false;resendBtn.textContent="Resend Code";}
+  else resendBtn.textContent="Resend Code in "+remaining+"s";
+ },1000);
+}
+
 togglePassword.addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";togglePassword.textContent=show?"🙈":"👁️";togglePassword.setAttribute("aria-label",show?"Hide password":"Show password");togglePassword.setAttribute("aria-pressed",String(show));});
 function fromB64url(value){const s=String(value||"").replace(/-/g,"+").replace(/_/g,"/");const raw=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function requestOptions(o){return {...o,challenge:fromB64url(o.challenge),allowCredentials:(o.allowCredentials||[]).map(x=>({...x,id:fromB64url(x.id)}))};}
@@ -368,7 +379,7 @@ form.addEventListener("submit",async event=>{
    await otpCall(otpUser,"send_otp");
    form.style.display="none";loginLinks.style.display="none";otpPanel.style.display="block";
    otpMessage.textContent="A 6-digit verification code has been sent to your email.";otpMessage.className="form-message show success";
-   loginOtpBoxes.children[0]?.focus();
+   startOtpResendCountdown(30);loginOtpBoxes.children[0]?.focus();
    return;
   }
   // Biometric login is temporarily bypassed to restore reliable account access.
@@ -404,7 +415,7 @@ verifyOtpBtn.addEventListener("click",async()=>{
  }finally{verifyOtpBtn.disabled=false;verifyOtpBtn.textContent="Verify & Continue";}
 });
 resendBtn.addEventListener("click",async()=>{
- if(otpUser){resendBtn.disabled=true;resendBtn.textContent="Sending...";try{await otpCall(otpUser,"send_otp");otpMessage.textContent="A new 6-digit code has been sent to your email.";otpMessage.className="form-message show success";}catch(e){otpMessage.textContent=e.message;otpMessage.className="form-message show error";}finally{resendBtn.disabled=false;resendBtn.textContent="Resend Code";}return;}
+ if(otpUser){resendBtn.disabled=true;resendBtn.textContent="Sending...";try{await otpCall(otpUser,"send_otp");otpMessage.textContent="A new 6-digit code has been sent to your email.";otpMessage.className="form-message show success";startOtpResendCountdown(30);}catch(e){otpMessage.textContent=e.message;otpMessage.className="form-message show error";resendBtn.disabled=false;resendBtn.textContent="Resend Code";}return;}
  const email=document.getElementById("email").value.trim(),password=passwordInput.value;
  if(!email||!password){showLoginMessage("Enter your email and password first.");return;}
  resendBtn.disabled=true;resendBtn.textContent="Sending...";

@@ -297,9 +297,9 @@ footer{color:#8290a2}
 <header>
  <div class="topbar">
   <a class="brand-logo dashboard-wordmark" href="dashboard.html" aria-label="AILAT DATA SUB home"><span class="brand-emblem" aria-hidden="true"><i data-lucide="wifi"></i></span><span class="brand-wordmark"><strong>AILAT DATA SUB</strong><small>DIGITAL SERVICES</small></span></a>
-  <button class="profile-button" onclick="openAccountMenu()" aria-label="Open navigation menu">
-   <i data-lucide="menu" id="defaultIcon"></i>
-   <img id="topPhoto" alt="" aria-hidden="true">
+  <button class="profile-button" onclick="openAccountMenu()" aria-label="Open account menu">
+   <i data-lucide="user-round" id="defaultIcon"></i>
+   <img id="topPhoto" alt="Profile">
   </button>
 
  </div>
@@ -314,13 +314,13 @@ footer{color:#8290a2}
 
  <section class="wallet" id="wallet">
   <div class="wallet-top">
-   <span class="wallet-label"><i data-lucide="wallet" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px"></i> WALLET CARD</span>
+   <span class="wallet-label"><i data-lucide="wallet" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px"></i> WALLET OVERVIEW</span>
    <div class="wallet-actions">
     <button class="wallet-icon" id="toggleBalance" title="Hide balance" aria-label="Toggle balance"><i data-lucide="eye"></i></button>
     <button class="wallet-icon" id="refreshWallet" title="Refresh wallet" aria-label="Refresh wallet"><i data-lucide="refresh-cw"></i></button>
    </div>
   </div>
-  <div class="wallet-caption">Total Balance</div>
+  <div class="wallet-caption">Available balance</div>
   <div class="balance" id="walletBalance">Loading...</div>
   <div class="wallet-status" id="walletStatus">Connecting to wallet...</div>
   <div class="wallet-actions-row">
@@ -330,10 +330,37 @@ footer{color:#8290a2}
   </div>
  </section>
 
- <section class="quick-deals" aria-label="Current data deals">
-  <div class="quick-deals-icon"><i data-lucide="arrow-down-up"></i></div>
-  <div class="quick-deals-copy"><strong>Current Data Deals</strong><small>View today's available data bundles</small></div>
-  <a href="data.html" aria-label="View data deals"><i data-lucide="chevron-right"></i></a>
+ <section class="advert-section" aria-label="AILAT DATA SUB advertisements">
+  <div class="advert-heading"><h3>Special Offers &amp; Services</h3><span>Swipe to explore</span></div>
+  <div class="advert-track" id="advertTrack" aria-label="Advertisement slides">
+   <article class="advert-slide data-ad">
+    <span class="advert-kicker">AILAT DATA SUB • STAY CONNECTED</span>
+    <strong>Affordable Data Bundles</strong>
+    <small>Enjoy fast, reliable data plans for your everyday connection.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 23c13-13 35-13 48 0M16 32c9-9 23-9 32 0M24 41c5-5 11-5 16 0M32 50h.01" stroke-linecap="round"/></svg></span>
+   </article>
+   <article class="advert-slide airtime-ad">
+    <span class="advert-kicker">QUICK • EASY • CONVENIENT</span>
+    <strong>Top Up Airtime in Seconds</strong>
+    <small>Recharge your line with a smooth and simple experience.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="18" y="7" width="28" height="50" rx="6"/><path d="M27 14h10M28 48h8M32 25v12M26 31h12" stroke-linecap="round"/></svg></span>
+   </article>
+   <article class="advert-slide bills-ad">
+    <span class="advert-kicker">ONE DASHBOARD • MANY SERVICES</span>
+    <strong>Pay Bills Without Stress</strong>
+    <small>Electricity, cable TV and more — all in AILAT DATA SUB.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 7 52 15v15c0 13-8 22-20 27C20 52 12 43 12 30V15L32 7Z" stroke-linejoin="round"/><path d="m23 32 6 6 13-14" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   </article>
+  </div>
+  <div class="advert-controls">
+   <button class="advert-arrow" id="advertPrev" type="button" aria-label="Previous advertisement">‹</button>
+   <div class="advert-dots" id="advertDots" aria-label="Choose advertisement">
+    <button class="advert-dot" type="button" aria-label="Advertisement 1" aria-current="true"></button>
+    <button class="advert-dot" type="button" aria-label="Advertisement 2" aria-current="false"></button>
+    <button class="advert-dot" type="button" aria-label="Advertisement 3" aria-current="false"></button>
+   </div>
+   <button class="advert-arrow" id="advertNext" type="button" aria-label="Next advertisement">›</button>
+  </div>
  </section>
 
  <div class="section-heading" id="services">
@@ -456,16 +483,23 @@ footer{color:#8290a2}
  </button>
 
  <div class="menu-profile">
-  <div class="menu-avatar" aria-hidden="true" hidden>
+  <div class="menu-avatar">
    <i data-lucide="user-round" id="menuDefaultIcon"></i>
-   <img id="menuPhoto" alt="">
+   <img id="menuPhoto" alt="Profile">
   </div>
 
   <h3 id="menuName">My Account</h3>
   <small>AILAT DATA SUB Member</small><br>
 
+  <button class="change-photo"
+   onclick="document.getElementById('photoInput').click()">
+   <i data-lucide="camera" style="width:15px;height:15px;vertical-align:middle"></i>
+   Change Profile Photo
+  </button>
+
   <input type="file" id="photoInput" accept="image/*" hidden>
-  <button class="remove-photo" id="removePhoto" hidden type="button">Remove Photo</button>
+  <br>
+  <button class="remove-photo" id="removePhoto">Remove Photo</button>
  </div>
 
  <div class="menu-links">
@@ -850,20 +884,104 @@ window.closeAccountMenu = function(){
  document.getElementById("menuOverlay").classList.remove("show");
 };
 
-function displayPhoto(){
- const icon=document.getElementById("defaultIcon");
- if(icon) icon.style.display="block";
+function displayPhoto(photo){
+ document.getElementById("topPhoto").src = photo;
+ document.getElementById("topPhoto").style.display = "block";
+ document.getElementById("defaultIcon").style.display = "none";
+
+ document.getElementById("menuPhoto").src = photo;
+ document.getElementById("menuPhoto").style.display = "block";
+ document.getElementById("menuDefaultIcon").style.display = "none";
 }
 
 function resetPhotoDisplay(){
- const icon=document.getElementById("defaultIcon");
- if(icon) icon.style.display="block";
+ document.getElementById("topPhoto").style.display = "none";
+ document.getElementById("defaultIcon").style.display = "block";
+ document.getElementById("menuPhoto").style.display = "none";
+ document.getElementById("menuDefaultIcon").style.display = "block";
 }
 
 function loadSavedPhoto(uid){
- if(uid) localStorage.removeItem("ailatPhoto_" + uid);
- resetPhotoDisplay();
+ const savedPhoto = localStorage.getItem("ailatPhoto_" + uid);
+
+ if(savedPhoto) displayPhoto(savedPhoto);
+ else resetPhotoDisplay();
 }
+
+document.getElementById("photoInput").addEventListener("change",function(event){
+ const file = event.target.files[0];
+ if(!file) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  return;
+ }
+
+ if(file.size > 5 * 1024 * 1024){
+  alert("Please choose an image smaller than 5MB.");
+  return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = function(e){
+  const image = new Image();
+
+  image.onload = function(){
+   const canvas = document.createElement("canvas");
+   const maxSize = 400;
+
+   let width = image.width;
+   let height = image.height;
+
+   if(width > height && width > maxSize){
+    height = height * maxSize / width;
+    width = maxSize;
+   }else if(height > maxSize){
+    width = width * maxSize / height;
+    height = maxSize;
+   }
+
+   canvas.width = width;
+   canvas.height = height;
+
+   const context = canvas.getContext("2d");
+   context.drawImage(image,0,0,width,height);
+
+   const photo = canvas.toDataURL("image/jpeg",0.75);
+   const user = auth.currentUser;
+
+   if(user){
+    try{
+     localStorage.setItem("ailatPhoto_" + user.uid,photo);
+     displayPhoto(photo);
+     alert("Profile photo updated!");
+    }catch(error){
+     alert("Unable to save this photo on your device.");
+    }
+   }
+  };
+
+  image.onerror = function(){
+   alert("Unable to read this image.");
+  };
+
+  image.src = e.target.result;
+ };
+
+ reader.readAsDataURL(file);
+ event.target.value = "";
+});
+
+document.getElementById("removePhoto").addEventListener("click",function(){
+ const user = auth.currentUser;
+
+ if(user) localStorage.removeItem("ailatPhoto_" + user.uid);
+
+ resetPhotoDisplay();
+ alert("Profile photo removed.");
+});
+
 
 </script>
 <script src="assets/ailat-popups.js?v=1"></script>

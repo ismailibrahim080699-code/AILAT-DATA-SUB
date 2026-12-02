@@ -242,35 +242,34 @@ footer{color:#8290a2}
 @media(min-width:850px){body{background:linear-gradient(180deg,#101f35 0,#1b3655 300px,#f4f6f9 300px)}}
 
 
-/* Dashboard advertisement banner */
-.advert-section{margin:24px 0 0}
-.advert-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
-.advert-heading h3{margin:0;font-size:16px;font-weight:850;color:#1b2c43}
-.advert-heading span{font-size:10px;color:#8490a2}
-.advert-banner{display:block;position:relative;overflow:hidden;aspect-ratio:16/7;min-height:120px;border-radius:18px;border:1px solid #d9c28a66;background:linear-gradient(125deg,#101f35,#25496c 65%,#c4a35b);box-shadow:0 10px 24px #132b4517;color:#f5e6c3;text-decoration:none}
-.advert-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.advert-placeholder-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:7px;background:radial-gradient(circle at 80% 20%,#d9c28a24,transparent 38%)}
-.advert-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#e3ce9c}
-.advert-placeholder-content strong{font-size:clamp(15px,4vw,22px);font-weight:900;color:#fff}
-.advert-placeholder-content small{font-size:10px;color:#d2dce8}
-@media(min-width:560px){.advert-banner{aspect-ratio:16/5}}
 
-/* Optional biometric unlock gate */
-#ailatUnlockGate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#07152f,#102d52 65%,#1765a8);color:#fff;text-align:center}
-#ailatUnlockGate .unlock-panel{width:min(100%,360px);padding:30px 22px;border:1px solid #e2b84f66;border-radius:24px;background:#ffffff0d;backdrop-filter:blur(12px)}
-#ailatUnlockGate .unlock-fingerprint{width:104px;height:104px;margin:20px auto;border:2px solid #e2b84f;border-radius:50%;display:grid;place-items:center;background:#ffffff0c;color:#f3d98e;font-size:54px;cursor:pointer}
-#ailatUnlockGate button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#f3dfaa,#d3aa50);color:#10243d;font-weight:700}
-#ailatUnlockGate .unlock-hint{color:#e4eaf2;font-size:13px;line-height:1.6}
+/* AILAT DATA SUB swipeable advertisement carousel */
+.advert-section{margin:22px 0 0;min-width:0}
+.advert-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 11px}
+.advert-heading h3{margin:0;font-size:16px;font-weight:850;color:#25163e}
+.advert-heading span{font-size:10px;color:#91869f}
+.advert-track{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 1px 7px;touch-action:pan-x}
+.advert-track::-webkit-scrollbar{display:none}
+.advert-slide{position:relative;isolation:isolate;overflow:hidden;flex:0 0 100%;min-width:0;min-height:145px;aspect-ratio:16/7;border-radius:19px;scroll-snap-align:center;padding:20px 21px;display:flex;flex-direction:column;justify-content:center;color:#fff;box-shadow:0 10px 24px #132b4520}
+.advert-slide:before,.advert-slide:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.advert-slide:before{width:190px;height:190px;right:-48px;top:-88px;border:1px solid #ffffff38;box-shadow:0 0 0 22px #ffffff0d,0 0 0 48px #ffffff08}
+.advert-slide:after{width:105px;height:105px;right:55px;bottom:-76px;background:#ffffff12}
+.advert-slide.data-ad{background:linear-gradient(115deg,#102b4c,#176b83 62%,#c5a05a)}
+.advert-slide.airtime-ad{background:linear-gradient(115deg,#321450,#7135a4 62%,#bd8a4b)}
+.advert-slide.bills-ad{background:linear-gradient(115deg,#102c35,#176b5b 62%,#b68b43)}
+.advert-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#f3dca8;margin-bottom:8px}
+.advert-slide strong{display:block;max-width:78%;font-size:clamp(19px,5vw,27px);font-weight:950;line-height:1.08;letter-spacing:-.5px}
+.advert-slide small{display:block;margin-top:8px;color:#f2e9da;font-size:11px;font-weight:650;max-width:75%;line-height:1.4}
+.advert-art{position:absolute;right:19px;bottom:13px;width:95px;height:95px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:28px;background:#ffffff19;transform:rotate(8deg);box-shadow:0 8px 25px #06192a25}
+.advert-art svg{width:52px;height:52px;stroke:#fff;stroke-width:1.7;fill:none}
+.advert-controls{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:9px}
+.advert-dots{display:flex;align-items:center;justify-content:center;gap:6px}
+.advert-dot{width:7px;height:7px;border:0;border-radius:99px;padding:0;background:#c9bfd6;transition:width .2s,background .2s}
+.advert-dot[aria-current="true"]{width:21px;background:#6b35ad}
+.advert-arrow{width:28px;height:28px;border:1px solid #e8e0f0;border-radius:50%;background:#fff;color:#56308a;display:grid;place-items:center;font-size:16px}
+@media(min-width:560px){.advert-slide{min-height:175px;padding:25px 28px}.advert-art{width:115px;height:115px;right:28px}.advert-art svg{width:62px;height:62px}}
+@media(prefers-reduced-motion:reduce){.advert-track{scroll-behavior:auto}.advert-dot{transition:none}}
 
-/* Dashboard header: remove the large brand logo and tighten the top spacing */
-.topbar{min-height:46px;justify-content:flex-start}
-.brand-logo{display:none!important}
-header{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:22px}
-.header-welcome{margin-top:15px}
-@media(min-width:850px){
- header{padding-top:22px;padding-bottom:25px}
- .header-welcome{margin-top:18px}
-}
 </style>
 <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=20261129"><link rel="stylesheet" href="assets/ailat-popups.css?v=1">
 
@@ -327,6 +326,39 @@ header{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:22px}
    <button class="wallet-primary" onclick="fundWallet()"><i data-lucide="plus-circle"></i> Add Money</button>
    <a class="wallet-secondary" href="withdrawal.html"><i data-lucide="arrow-up-right"></i> Withdraw</a>
    <a class="wallet-secondary" href="transaction_history.html"><i data-lucide="receipt-text"></i> History</a>
+  </div>
+ </section>
+
+ <section class="advert-section" aria-label="AILAT DATA SUB advertisements">
+  <div class="advert-heading"><h3>Special Offers &amp; Services</h3><span>Swipe to explore</span></div>
+  <div class="advert-track" id="advertTrack" aria-label="Advertisement slides">
+   <article class="advert-slide data-ad">
+    <span class="advert-kicker">AILAT DATA SUB • STAY CONNECTED</span>
+    <strong>Affordable Data Bundles</strong>
+    <small>Enjoy fast, reliable data plans for your everyday connection.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 23c13-13 35-13 48 0M16 32c9-9 23-9 32 0M24 41c5-5 11-5 16 0M32 50h.01" stroke-linecap="round"/></svg></span>
+   </article>
+   <article class="advert-slide airtime-ad">
+    <span class="advert-kicker">QUICK • EASY • CONVENIENT</span>
+    <strong>Top Up Airtime in Seconds</strong>
+    <small>Recharge your line with a smooth and simple experience.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="18" y="7" width="28" height="50" rx="6"/><path d="M27 14h10M28 48h8M32 25v12M26 31h12" stroke-linecap="round"/></svg></span>
+   </article>
+   <article class="advert-slide bills-ad">
+    <span class="advert-kicker">ONE DASHBOARD • MANY SERVICES</span>
+    <strong>Pay Bills Without Stress</strong>
+    <small>Electricity, cable TV and more — all in AILAT DATA SUB.</small>
+    <span class="advert-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 7 52 15v15c0 13-8 22-20 27C20 52 12 43 12 30V15L32 7Z" stroke-linejoin="round"/><path d="m23 32 6 6 13-14" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   </article>
+  </div>
+  <div class="advert-controls">
+   <button class="advert-arrow" id="advertPrev" type="button" aria-label="Previous advertisement">‹</button>
+   <div class="advert-dots" id="advertDots" aria-label="Choose advertisement">
+    <button class="advert-dot" type="button" aria-label="Advertisement 1" aria-current="true"></button>
+    <button class="advert-dot" type="button" aria-label="Advertisement 2" aria-current="false"></button>
+    <button class="advert-dot" type="button" aria-label="Advertisement 3" aria-current="false"></button>
+   </div>
+   <button class="advert-arrow" id="advertNext" type="button" aria-label="Next advertisement">›</button>
   </div>
  </section>
 
@@ -477,6 +509,39 @@ header{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:22px}
 </div>
 
 <script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+(function(){
+ const track=document.getElementById("advertTrack");
+ const dots=[...document.querySelectorAll("#advertDots .advert-dot")];
+ if(!track||!dots.length)return;
+ let index=0,timer=null;
+ function goTo(next){
+  index=(next+dots.length)%dots.length;
+  const slide=track.children[index];
+  if(slide)track.scrollTo({left:slide.offsetLeft-track.offsetLeft,behavior:"smooth"});
+  dots.forEach((dot,i)=>dot.setAttribute("aria-current",String(i===index)));
+ }
+ function restart(){if(timer)clearInterval(timer);timer=setInterval(()=>goTo(index+1),5500);}
+ dots.forEach((dot,i)=>dot.addEventListener("click",()=>{goTo(i);restart();}));
+ document.getElementById("advertPrev")?.addEventListener("click",()=>{goTo(index-1);restart();});
+ document.getElementById("advertNext")?.addEventListener("click",()=>{goTo(index+1);restart();});
+ let scrollTimer;
+ track.addEventListener("scroll",()=>{
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(()=>{
+   const slides=[...track.children];
+   const nearest=slides.reduce((best,slide,i)=>Math.abs(slide.offsetLeft-track.offsetLeft-track.scrollLeft)<Math.abs(slides[best].offsetLeft-track.offsetLeft-track.scrollLeft)?i:best,0);
+   index=nearest;dots.forEach((dot,i)=>dot.setAttribute("aria-current",String(i===index)));
+  },90);
+ });
+ track.addEventListener("pointerdown",()=>{if(timer)clearInterval(timer);});
+ track.addEventListener("pointerup",restart);
+ track.addEventListener("pointercancel",restart);
+ restart();
+})();
+</script>
+
 <script>
 if(window.lucide) lucide.createIcons();
 </script>

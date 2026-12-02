@@ -137,3 +137,7 @@ header:before,header:after{display:none!important}
 .menu-avatar,.change-photo,.remove-photo{display:none!important}
 @media(min-width:560px){.container{padding-left:22px!important;padding-right:22px!important}.services{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:380px){.services{gap:14px 5px!important}.service .icon{width:52px!important;height:52px!important}.service p{font-size:10px!important}.wallet{padding-left:17px!important;padding-right:17px!important}}
+
+/* No personal photo/avatar anywhere in the app */
+.avatar,.profile-avatar,.profile-picture,.profile-photo,.menu-avatar,.change-photo,.remove-photo{display:none!important}
+img[alt="Profile"],img[alt="Profile photo"],img[alt="User avatar"]{display:none!important}

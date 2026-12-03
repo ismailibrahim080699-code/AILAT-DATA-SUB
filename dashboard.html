@@ -490,6 +490,7 @@ footer{color:#8290a2}
    const section=document.getElementById(target);
    if(section){activate(target);section.scrollIntoView({behavior:"smooth",block:"start"});}
   }else if(target==="home"){event.preventDefault();activate("home");window.scrollTo({top:0,behavior:"smooth"});}
+  else if(target==="profile"){event.preventDefault();activate("profile");if(typeof window.openAccountMenu==="function")window.openAccountMenu();}
  }));
  const sections=["services","wallet"].map(id=>document.getElementById(id)).filter(Boolean);
  if("IntersectionObserver" in window){

@@ -424,13 +424,7 @@ footer{color:#8290a2}
 </div>
  <button class="services-toggle" id="servicesToggle" type="button" aria-expanded="false" onclick="toggleMoreServices()">More Services <i data-lucide="chevron-down"></i></button>
 
-
- <section class="info-card">
-  <h3>Welcome to AILAT DATA SUB</h3>
-  <p>Manage your digital services and transactions from one convenient dashboard.</p>
- </section>
-
- <section class="advert-section" aria-label="AILAT DATA SUB advertisements">
+<section class="advert-section" aria-label="AILAT DATA SUB advertisements">
   <div class="advert-heading"><h3>Special Offers &amp; Services</h3><span>Swipe to explore</span></div>
   <div class="advert-track" id="advertTrack" aria-label="Advertisement slides">
    <article class="advert-slide data-ad">
@@ -470,11 +464,43 @@ footer{color:#8290a2}
 </footer>
 
 <nav class="ailat-bottom-nav" id="ailatBottomNav" aria-label="Main navigation">
- <a href="dashboard.html" class="active" aria-current="page"><i data-lucide="house"></i><span>Home</span></a>
- <a href="#services"><i data-lucide="grid-2x2"></i><span>Services</span></a>
- <a href="#wallet"><i data-lucide="wallet"></i><span>Wallet</span></a>
- <a href="profile.html"><i data-lucide="user-round"></i><span>Profile</span></a>
+ <a href="dashboard.html" class="active" aria-current="page" data-nav-target="home"><i data-lucide="house"></i><span>Home</span></a>
+ <a href="#services" data-nav-target="services"><i data-lucide="grid-2x2"></i><span>Services</span></a>
+ <a href="#wallet" data-nav-target="wallet"><i data-lucide="wallet"></i><span>Wallet</span></a>
+ <a href="profile.html" data-nav-target="profile"><i data-lucide="user-round"></i><span>Profile</span></a>
 </nav>
+
+<script>
+(function(){
+ const nav=document.getElementById("ailatBottomNav");
+ if(!nav)return;
+ const links=[...nav.querySelectorAll("a[data-nav-target]")];
+ function activate(target){
+  links.forEach(link=>{
+   const active=link.dataset.navTarget===target;
+   link.classList.toggle("active",active);
+   if(active)link.setAttribute("aria-current","page");
+   else link.removeAttribute("aria-current");
+  });
+ }
+ links.forEach(link=>link.addEventListener("click",event=>{
+  const target=link.dataset.navTarget;
+  if(target==="services"||target==="wallet"){
+   event.preventDefault();
+   const section=document.getElementById(target);
+   if(section){activate(target);section.scrollIntoView({behavior:"smooth",block:"start"});}
+  }else if(target==="home"){event.preventDefault();activate("home");window.scrollTo({top:0,behavior:"smooth"});}
+ }));
+ const sections=["services","wallet"].map(id=>document.getElementById(id)).filter(Boolean);
+ if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{
+   const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(visible)activate(visible.target.id);
+  },{rootMargin:"-20% 0px -55% 0px",threshold:[0,.15,.35,.6]});
+  sections.forEach(section=>observer.observe(section));
+ }
+})();
+</script>
 
 <div class="menu-overlay" id="menuOverlay"
  onclick="closeAccountMenu()"></div>
@@ -1141,6 +1167,22 @@ footer{padding-bottom:20px!important;color:#8a9991!important}
  .ailat-bottom-nav a{font-size:10px!important;gap:5px!important}
  .ailat-bottom-nav a svg{width:21px!important;height:21px!important}
 }
+
+
+/* Service tiles styled to match the supplied green-and-gold app reference */
+.services .service{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:112px!important;padding:12px 5px!important;border:0!important;border-radius:16px!important;background:#fff!important;color:#142820!important;box-shadow:none!important;text-align:center!important}
+.services .service .icon,.services .service:nth-child(3n+2) .icon,.services .service:nth-child(3n) .icon{width:66px!important;height:66px!important;min-width:66px!important;margin:0 0 9px!important;border-radius:19px!important;background:linear-gradient(145deg,#edf4f3,#e6efed)!important;color:#087b5b!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px #143d3010!important}
+.services .service .icon svg{width:31px!important;height:31px!important;stroke-width:2.5!important;color:#087b5b!important;stroke:#087b5b!important}
+.services .service:first-child .icon{background:linear-gradient(145deg,#07845f,#00664c)!important;color:#f2d36e!important;box-shadow:0 7px 16px #087b5b30!important}
+.services .service:first-child .icon svg{color:#f2d36e!important;stroke:#f2d36e!important}
+.services .service p{font-size:12px!important;line-height:1.25!important;color:#172923!important;font-weight:750!important}
+.services .service p small{font-size:9px!important;color:#78877f!important}
+.services .service:active{transform:translateY(1px);filter:brightness(.98)}
+.services-toggle{background:#fff!important;border:1px solid #e3ece8!important;color:#087b5b!important}
+.ailat-bottom-nav a{position:relative;cursor:pointer;transition:color .18s ease,background .18s ease}
+.ailat-bottom-nav a.active{color:#087b5b!important}
+.ailat-bottom-nav a.active:before{content:"";position:absolute;top:0;width:58px;height:4px;border-radius:0 0 5px 5px;background:#087b5b}
+.advert-section{margin-top:20px!important}
 
 </style>
 

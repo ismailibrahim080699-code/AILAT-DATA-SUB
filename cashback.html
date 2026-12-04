@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07152f">
+<title>Data Cashback | AILAT DATA SUB</title>
+<link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=2">
+<link rel="stylesheet" href="assets/ailat-theme.css?v=20261130">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#10213b;font-family:Arial,sans-serif}.wrap{max-width:520px;min-height:100vh;margin:auto;padding:0 16px 34px}.top{background:linear-gradient(130deg,#07152f,#183d63);color:#fff;margin:0 -16px;padding:24px 20px 28px;border-bottom:2px solid #d6b45f;border-radius:0 0 24px 24px}.back{display:inline-flex;color:#f4d98d;text-decoration:none;font-size:25px;margin-bottom:12px}.brand{display:block;width:160px;height:52px;object-fit:contain;margin:0 auto 10px}.top h1{text-align:center;font-size:22px;margin:8px 0}.top p{text-align:center;color:#e6dfce;font-size:12px;margin:0}.balance-card{margin-top:20px;background:linear-gradient(135deg,#fff,#f9f7f0);border:1px solid #e6d6aa;border-radius:20px;padding:20px;box-shadow:0 8px 24px #07152f0c}.eyebrow{font-size:11px;color:#7b8494;font-weight:700;letter-spacing:.6px}.balance{font-size:36px;font-weight:850;letter-spacing:-1px;color:#102d52;margin:8px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:#f4f1e8;border-radius:12px;padding:12px}.stat span{display:block;color:#7b8494;font-size:10px}.stat strong{display:block;color:#102d52;font-size:17px;margin-top:5px}.panel{background:#fff;border:1px solid #e7eaf0;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 5px 18px #07152f08}.panel h2{font-size:16px;margin:0 0 7px}.muted{font-size:12px;line-height:1.5;color:#7b8494}.rule{display:flex;gap:10px;align-items:center;background:#f7f4e9;border:1px solid #eadcb8;padding:12px;border-radius:12px;margin-top:14px;color:#253c5a;font-size:12px}.rule strong{color:#8b6922}.amount-label{display:block;font-size:12px;font-weight:700;margin:17px 0 7px}.amount-input{width:100%;padding:14px;border:1px solid #dce1e9;border-radius:12px;font-size:17px;color:#10213b;outline:none}.amount-input:focus{border-color:#c8a44f;box-shadow:0 0 0 3px #d6b45f22}.transfer{width:100%;border:0;border-radius:12px;padding:15px;background:linear-gradient(135deg,#f5df9d,#d6b45f);color:#07152f;font-size:14px;font-weight:800;margin-top:12px;cursor:pointer}.transfer:disabled{opacity:.6;cursor:wait}.status{min-height:18px;font-size:12px;line-height:1.5;margin-top:10px;color:#526174}.history{margin-top:12px}.entry{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf0f4}.entry:last-child{border-bottom:0}.entry strong{display:block;font-size:12px;color:#243650}.entry small{display:block;font-size:10px;color:#8791a0;margin-top:4px}.entry .credit{color:#14845d;font-weight:800;font-size:13px;white-space:nowrap}.entry .transfer-amount{color:#102d52;font-weight:800;font-size:13px;white-space:nowrap}.empty{text-align:center;padding:22px 8px;color:#8b95a4;font-size:12px}.foot{text-align:center;color:#9aa3b0;font-size:10px;margin-top:22px} 
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
+<img class="brand" src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB">
+<h1>Data Cashback</h1>
+<p>Earn ₦5 on every successful data bundle of 1GB or more</p>
+</header>
+<section class="balance-card">
+<div class="eyebrow">AVAILABLE CASHBACK</div>
+<div class="balance" id="cashbackBalance">₦0.00</div>
+<div class="stats">
+<div class="stat"><span>Total earned</span><strong id="totalEarned">₦0.00</strong></div>
+<div class="stat"><span>Moved to wallet</span><strong id="totalTransferred">₦0.00</strong></div>
+</div>
+</section>
+<section class="panel">
+<h2>Transfer to Main Wallet</h2>
+<p class="muted">Move any amount of your available cashback into your AILAT DATA SUB wallet whenever you want. There is no minimum transfer.</p>
+<div class="rule"><span>★</span><span><strong>Cashback rule:</strong> ₦5 per successful data purchase of 1GB and above. Bundles below 1GB do not qualify.</span></div>
+<label class="amount-label" for="transferAmount">Amount to transfer (₦)</label>
+<input class="amount-input" id="transferAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter any amount">
+<button class="transfer" id="transferButton" type="button">Transfer to Main Wallet</button>
+<div class="status" id="transferStatus" role="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>Cashback Activity</h2>
+<p class="muted">Your recent cashback rewards and transfers.</p>
+<div class="history" id="cashbackHistory"><div class="empty">Loading cashback activity...</div></div>
+</section>
+<div class="foot">AILAT DATA SUB © 2026</div>
+</div>
+<script type="module">
+import { app } from "./firebase.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+const FUNCTION_URL="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-order-requests";
+const API_KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
+const auth=getAuth(app);
+const money=value=>"₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const balanceEl=document.getElementById("cashbackBalance");
+const earnedEl=document.getElementById("totalEarned");
+const transferredEl=document.getElementById("totalTransferred");
+const historyEl=document.getElementById("cashbackHistory");
+const statusEl=document.getElementById("transferStatus");
+const amountEl=document.getElementById("transferAmount");
+const button=document.getElementById("transferButton");
+let currentUser=null;
+let available=0;
+async function request(url,options={}){
+ const token=await currentUser.getIdToken(true);
+ const response=await fetch(url,{...options,headers:{apikey:API_KEY,Authorization:"Bearer "+token,...(options.headers||{})}});
+ const result=await response.json().catch(()=>({success:false,error:"Unexpected server response."}));
+ if(!response.ok||!result.success)throw new Error(result.error||"Cashback request failed.");
+ return result;
+}
+function renderEntries(entries){
+ historyEl.replaceChildren();
+ if(!entries.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No cashback activity yet. Complete an eligible data purchase to earn ₦5.";historyEl.appendChild(empty);return;}
+ entries.forEach(item=>{
+  const row=document.createElement("div");row.className="entry";
+  const left=document.createElement("div");
+  const title=document.createElement("strong");title.textContent=item.entry_type==="credit"?"Data purchase cashback":"Transferred to main wallet";
+  const detail=document.createElement("small");detail.textContent=(item.description||"Cashback activity")+" · "+new Date(item.created_at).toLocaleString("en-NG");
+  left.append(title,detail);
+  const value=document.createElement("div");value.className=item.entry_type==="credit"?"credit":"transfer-amount";
+  value.textContent=(item.entry_type==="credit"?"+":"−")+money(item.amount);
+  row.append(left,value);historyEl.appendChild(row);
+ });
+}
+async function loadSummary(){
+ const result=await request(FUNCTION_URL+"?action=cashback_summary");
+ available=Number(result.wallet?.available_balance||0);
+ balanceEl.textContent=money(available);
+ earnedEl.textContent=money(result.wallet?.total_earned);
+ transferredEl.textContent=money(result.wallet?.total_transferred);
+ renderEntries(result.entries||[]);
+}
+button.addEventListener("click",async()=>{
+ const amount=Number(amountEl.value);
+ if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){statusEl.textContent="Enter a valid amount.";return;}
+ if(amount>available){statusEl.textContent="Your available cashback balance is not enough.";return;}
+ if(!window.confirm("Transfer "+money(amount)+" from cashback to your main wallet?"))return;
+ button.disabled=true;statusEl.textContent="Transferring cashback securely...";
+ try{
+  const result=await request(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"cashback_transfer",amount})});
+  statusEl.textContent="Successfully transferred "+money(result.transfer?.amount||amount)+" to your main wallet.";
+  amountEl.value="";
+  await loadSummary();
+ }catch(error){statusEl.textContent=error.message;}
+ finally{button.disabled=false;}
+});
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){balanceEl.textContent="Login required";historyEl.textContent="Please sign in to view your cashback.";button.disabled=true;return;}
+ try{
+  await user.reload();
+  if(!user.emailVerified)throw new Error("Please verify your email before using cashback.");
+  await loadSummary();
+ }catch(error){balanceEl.textContent="Unavailable";historyEl.textContent=error.message;button.disabled=true;}
+});
+</script>
+</body>
+</html>

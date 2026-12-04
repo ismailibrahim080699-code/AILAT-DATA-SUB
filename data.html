@@ -561,7 +561,14 @@ function continuePurchase(){
   internal_network_id:getInternalNetworkId(selectedNetwork),
   phone,
   plan_id:String(selected.id),
-  type:selectedPurchaseType
+  type:selectedPurchaseType,
+  selected_plan:{
+   id:String(selected.id),network:selected.network,internal_network_id:selected.internal_network_id,
+   type:selected.type,name:selected.name,validity:selected.validity,
+   supplier_amount:selected.supplier_amount,data_size_gb:selected.data_size_gb,
+   profit:selected.profit,amount:selected.amount,supplier_plan_id:selected.supplier_plan_id,
+   supplier:"Bilalsadasub"
+  }
  };
  try{
   sessionStorage.setItem("ailat_data_order_draft",JSON.stringify(orderDraft));

@@ -122,7 +122,7 @@ try {
  const requestedNetwork=String(catalogDraft?.network||"").toUpperCase();
  const supplierNetwork=requestedNetwork==="9MOBILE"?"T2":requestedNetwork;
  if(!["MTN","AIRTEL","GLO","T2","VITEL"].includes(supplierNetwork)) throw new Error("Invalid selected network.");
- const plansResponse=await fetch(SUPPLIER_CATALOG_URL+"?action=plans&network="+encodeURIComponent(supplierNetwork),{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token}});
+ const plansResponse=await fetch(SUPPLIER_CATALOG_URL+"?action=plans&network="+encodeURIComponent(supplierNetwork),{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
  const plansResult=await plansResponse.json().catch(()=>({}));
  if(!plansResponse.ok||!plansResult.success) throw new Error(plansResult.error||"Bilalsadasub data plan details could not be loaded.");
  const rawPlans=findPlanArray(plansResult);

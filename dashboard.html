@@ -312,7 +312,10 @@ footer{color:#8290a2}
  <section class="wallet" id="wallet">
   <div class="wallet-top">
    <span class="wallet-label">Wallet Card</span>
-   <div class="wallet-actions" aria-hidden="true"></div>
+   <div class="wallet-actions">
+    <button class="wallet-icon" id="toggleBalance" type="button" title="Hide balance" aria-label="Toggle balance"><i data-lucide="eye"></i></button>
+    <button class="wallet-icon" id="refreshWallet" type="button" title="Refresh wallet" aria-label="Refresh wallet"><i data-lucide="refresh-cw"></i></button>
+   </div>
   </div>
   <div class="wallet-caption">Available balance</div>
   <div class="balance" id="walletBalance">Loading...</div>
@@ -1175,7 +1178,9 @@ header:before,header:after{display:none!important}
 .wallet{margin-top:0!important;padding:22px 20px 17px!important;border:0!important;border-radius:23px!important;background:linear-gradient(125deg,#07845f 0%,#087653 58%,#075640 100%)!important;color:#fff!important;box-shadow:0 12px 28px #075b462b!important}
 .wallet:after{width:190px!important;height:190px!important;right:-60px!important;top:-95px!important;border:1px solid #f5d66c55!important;background:transparent!important;box-shadow:0 0 0 28px #f5d66c12,0 0 0 58px #f5d66c09!important}
 .wallet-label{font-size:18px!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;font-weight:800!important}
-.wallet-actions{display:none!important}
+.wallet-icon{width:36px!important;height:36px!important;border-radius:11px!important;background:#ffffff18!important;border:1px solid #f2d36e!important;color:#fff!important;display:grid!important;place-items:center!important}
+.wallet-icon svg{width:17px!important;height:17px!important;stroke-width:2.2!important}
+.wallet-actions{display:flex!important;gap:8px!important;position:relative!important;z-index:3!important}
 .wallet-caption{margin-top:19px!important;color:#dceee7!important;font-size:12px!important}
 .balance{font-size:clamp(32px,7vw,42px)!important;color:#fff!important;margin:7px 0 5px!important}
 .wallet-status{color:#d7eee4!important}

@@ -53,6 +53,8 @@ button:disabled{opacity:.65;cursor:wait}
 <div class="item"><span>Phone Number</span><strong id="phone">-</strong></div>
 <div class="item"><span>Data Bundle</span><strong id="bundle">-</strong></div>
 <div class="total"><span>AILAT DATA SUB Selling Price</span><strong id="amount">Not available</strong></div>
+<div class="item"><span>Data Cashback</span><strong id="cashback">Not available</strong></div>
+
 <div class="notice">
 <strong>Payment and delivery:</strong> The displayed amount is AILAT DATA SUB’s selling price. When you approve the order, your wallet will be charged. If Bilalsadasub confirms that delivery failed, AILAT DATA SUB will automatically refund the charge. If the supplier response is pending, do not submit the order again.
 </div>
@@ -102,12 +104,13 @@ function normalizeCatalogPlan(raw, network){
  const validity=raw.validity ?? raw.duration ?? raw.validity_period ?? raw.plan_day ?? "As listed by supplier";
  const rawType=String(raw.type ?? raw.plan_type ?? raw.planType ?? raw.category ?? "").toUpperCase();
  const type=rawType.includes("CORPORATE")||rawType.includes("COOPERATE")?"CORPORATE":rawType;
- const sellingAmount=Number(sellingValue);
+ const rawAmount=Number(sellingValue);
  const supplierAmount=Number(supplierValue);
- if(id===undefined || !name || !Number.isFinite(sellingAmount) || sellingAmount<=0 || !Number.isFinite(supplierAmount) || supplierAmount<=0 || sellingAmount<supplierAmount || !type) return null;
+ if(id===undefined || !name || !Number.isFinite(rawAmount) || rawAmount<=0 || !Number.isFinite(supplierAmount) || supplierAmount<=0 || !type) return null;
  const sizeGb=getDataSizeGb(name);
- const profit=Math.round((sellingAmount-supplierAmount)*100)/100;
- return {id:String(id),network:network.toLowerCase()==="t2"?"9mobile":network.toLowerCase(),internal_network_id:({mtn:1,airtel:2,glo:3,t2:4,"9mobile":4,vitel:5})[network.toLowerCase()]??null,type,name:String(name),validity:String(validity),supplier_amount:supplierAmount,data_size_gb:sizeGb,profit,amount:Math.round(sellingAmount*100)/100,supplier_plan_id:String(id),supplier:"Bilalsadasub"};
+ const profit=Math.round(supplierAmount*0.10*100)/100;
+ const sellingAmount=Math.round((supplierAmount+profit)*100)/100;
+ return {id:String(id),network:network.toLowerCase()==="t2"?"9mobile":network.toLowerCase(),internal_network_id:({mtn:1,airtel:2,glo:3,t2:4,"9mobile":4,vitel:5})[network.toLowerCase()]??null,type,name:String(name),validity:String(validity),supplier_amount:supplierAmount,data_size_gb:sizeGb,profit,amount:sellingAmount,supplier_plan_id:String(id),supplier:"Bilalsadasub"};
 }
 try {
  const user = await new Promise((resolve,reject)=>{
@@ -213,6 +216,7 @@ if(!validNetworks.includes(network) || expectedNetworkId===null || suppliedNetwo
  document.getElementById("phone").textContent = phone;
  document.getElementById("bundle").textContent = selectedPlan.name+" — "+selectedPlan.validity;
  document.getElementById("amount").textContent = "₦"+Number(selectedPlan.amount).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.getElementById("cashback").textContent = Number(selectedPlan.data_size_gb)>=1 ? "₦5 after successful delivery" : "Not eligible (below 1GB)";
 }
 
 

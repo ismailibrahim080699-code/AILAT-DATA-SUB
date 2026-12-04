@@ -295,18 +295,15 @@ footer{color:#8290a2}
 
 
 <header>
- <div class="topbar">
-  <a class="brand-logo dashboard-wordmark" href="dashboard.html" aria-label="AILAT DATA SUB home"><span class="brand-emblem" aria-hidden="true"><i data-lucide="wifi"></i></span><span class="brand-wordmark"><strong>AILAT DATA SUB</strong><small>DIGITAL SERVICES</small></span></a>
-  <button class="profile-button" onclick="openAccountMenu()" aria-label="Open account menu">
+ <div class="topbar dashboard-greeting">
+  <div class="header-welcome">
+   <h2 id="welcome">Hello</h2>
+   <p>Welcome back to AILAT DATA SUB</p>
+  </div>
+  <a class="profile-button" href="profile.html" aria-label="Open profile">
    <i data-lucide="user-round" id="defaultIcon"></i>
    <img id="topPhoto" alt="Profile">
-  </button>
-
- </div>
-
- <div class="header-welcome">
-<h2 id="welcome">Welcome to your dashboard</h2>
-  <p>Fast, Easy and Reliable Services</p>
+  </a>
  </div>
 </header>
 
@@ -314,11 +311,8 @@ footer{color:#8290a2}
 
  <section class="wallet" id="wallet">
   <div class="wallet-top">
-   <span class="wallet-label"><i data-lucide="wallet" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px"></i> WALLET OVERVIEW</span>
-   <div class="wallet-actions">
-    <button class="wallet-icon" id="toggleBalance" title="Hide balance" aria-label="Toggle balance"><i data-lucide="eye"></i></button>
-    <button class="wallet-icon" id="refreshWallet" title="Refresh wallet" aria-label="Refresh wallet"><i data-lucide="refresh-cw"></i></button>
-   </div>
+   <span class="wallet-label"><i data-lucide="wallet" style="width:15px;height:15px;vertical-align:-3px;margin-right:5px"></i> Wallet Card</span>
+   <div class="wallet-actions" aria-hidden="true"></div>
   </div>
   <div class="wallet-caption">Available balance</div>
   <div class="balance" id="walletBalance">Loading...</div>
@@ -331,6 +325,12 @@ footer{color:#8290a2}
  </section>
 
 
+
+ <section class="current-deals" aria-label="Current data deals">
+  <div class="current-deals-icon"><i data-lucide="arrow-down-up"></i></div>
+  <div class="current-deals-copy"><strong>Current Data Deals</strong><span>Explore available data bundles and current prices</span></div>
+  <a href="data.html" aria-label="View current data deals"><i data-lucide="chevron-right"></i></a>
+ </section>
 
  <div class="section-heading" id="services">
   <h3>Quick Data</h3>
@@ -1041,29 +1041,7 @@ document.getElementById("removePhoto").addEventListener("click",function(){
 </div>
 
 
-<style id="ailat-dashboard-service-contrast">
-/* Low-glare service tiles: flat dark surface with clear labels */
-.services .service{
-  background:#15263b!important;
-  border:1px solid #354b63!important;
-  color:#fff!important;
-  box-shadow:0 3px 9px #07142630!important;
-}
-.services .service:before{display:none!important;opacity:0!important}
-.services .service .icon,
-.services .service:nth-child(3n+2) .icon,
-.services .service:nth-child(3n) .icon{
-  background:#263b50!important;
-  color:#e0c68d!important;
-  box-shadow:none!important;
-}
-.services .service .icon svg{color:#e0c68d!important;stroke:#e0c68d!important}
-.services .service p{color:#fff!important;font-weight:850!important;text-shadow:none!important}
-.services .service p small{color:#d3c39e!important;font-weight:650!important}
-.services .service:active{filter:brightness(1.06)}
-.services-toggle{background:#1b3451!important;border:1px solid #53677d!important;color:#fff!important}
-.services-toggle svg{color:#e0c68d!important}
-</style>
+
 
 
 <style id="ailat-welcome-modal-style">
@@ -1184,6 +1162,57 @@ footer{padding-bottom:20px!important;color:#8a9991!important}
 .ailat-bottom-nav a.active{color:#087b5b!important}
 .ailat-bottom-nav a.active:before{content:"";position:absolute;top:0;width:58px;height:4px;border-radius:0 0 5px 5px;background:#087b5b}
 .advert-section{margin-top:20px!important}
+
+/* Final reference-matched dashboard layout */
+body{background:#f5f8f7!important;color:#172923!important;padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+header{background:#fff!important;color:#172923!important;padding:calc(20px + env(safe-area-inset-top)) 20px 18px!important;border:0!important;box-shadow:none!important}
+header:before,header:after{display:none!important}
+.topbar.dashboard-greeting{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important}
+.dashboard-greeting .header-welcome{margin:0!important;position:static!important}
+.dashboard-greeting .header-welcome h2{font-size:clamp(25px,5vw,31px)!important;color:#101820!important;font-weight:850!important;margin:0 0 4px!important;letter-spacing:-.7px!important}
+.dashboard-greeting .header-welcome p{font-size:12px!important;color:#87938d!important;margin:0!important}
+.profile-button{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;background:#f1f5f3!important;border:2px solid #e6eeea!important;color:#087f5b!important;box-shadow:none!important}
+.container{padding:0 18px 28px!important}
+.wallet{margin-top:0!important;padding:22px 20px 17px!important;border:0!important;border-radius:23px!important;background:linear-gradient(125deg,#07845f 0%,#087653 58%,#075640 100%)!important;color:#fff!important;box-shadow:0 12px 28px #075b462b!important}
+.wallet:after{width:190px!important;height:190px!important;right:-60px!important;top:-95px!important;border:1px solid #f5d66c55!important;background:transparent!important;box-shadow:0 0 0 28px #f5d66c12,0 0 0 58px #f5d66c09!important}
+.wallet-label{font-size:18px!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;font-weight:800!important}
+.wallet-actions{display:none!important}
+.wallet-caption{margin-top:19px!important;color:#dceee7!important;font-size:12px!important}
+.balance{font-size:clamp(32px,7vw,42px)!important;color:#fff!important;margin:7px 0 5px!important}
+.wallet-status{color:#d7eee4!important}
+.wallet-actions-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:18px!important}
+.wallet-primary,.wallet-secondary{min-height:43px!important;border-radius:12px!important;font-size:11px!important}
+.wallet-primary{background:#f2ca54!important;color:#173c30!important;border:0!important}
+.wallet-primary svg{color:#173c30!important}
+.wallet-secondary{background:#ffffff17!important;border:1px solid #ffffff45!important;color:#fff!important}
+.current-deals{display:flex!important;align-items:center!important;gap:13px!important;margin:20px 0 0!important;padding:13px 14px!important;min-height:86px!important;border:1px solid #e7ece9!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 16px #163b2b0d!important}
+.current-deals-icon{width:58px!important;height:58px!important;flex:0 0 58px!important;border-radius:15px!important;display:grid!important;place-items:center!important;background:#eaf4ef!important;color:#087b5b!important}
+.current-deals-icon svg{width:30px!important;height:30px!important;stroke-width:2.5!important}
+.current-deals-copy{display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;gap:4px!important}
+.current-deals-copy strong{font-size:14px!important;color:#182c24!important;font-weight:800!important}
+.current-deals-copy span{font-size:11px!important;color:#87938d!important;line-height:1.35!important}
+.current-deals>a{display:grid!important;place-items:center!important;color:#89958f!important;text-decoration:none!important}
+.current-deals>a svg{width:21px!important;height:21px!important}
+.section-heading{margin:23px 2px 13px!important}
+.section-heading h3{font-size:18px!important;color:#172923!important}
+.section-heading span{display:none!important}
+.services{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 8px!important}
+.services .service{min-width:0!important;min-height:112px!important;padding:10px 3px!important;align-items:center!important;justify-content:center!important;text-align:center!important;border:0!important;border-radius:15px!important;background:transparent!important;box-shadow:none!important;color:#172923!important}
+.services .service:before{display:none!important}
+.services .service .icon,.services .service:nth-child(3n+2) .icon,.services .service:nth-child(3n) .icon{width:62px!important;height:62px!important;min-width:62px!important;margin:0 0 8px!important;border-radius:18px!important;background:linear-gradient(145deg,#eef4f2,#e6efeb)!important;color:#087b5b!important;box-shadow:inset 0 1px 0 #fff,0 3px 9px #153e2e0d!important}
+.services .service .icon svg{width:29px!important;height:29px!important;stroke-width:2.4!important;color:#087b5b!important;stroke:#087b5b!important}
+.services .service:first-child .icon{background:linear-gradient(145deg,#07845f,#00664c)!important;color:#f2d36e!important}
+.services .service:first-child .icon svg{color:#f2d36e!important;stroke:#f2d36e!important}
+.services .service p{font-size:11px!important;color:#172923!important;font-weight:750!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+.services .service p small{font-size:8px!important;color:#78877f!important}
+.services-toggle{margin:12px auto 0!important;background:#fff!important;border:1px solid #dfe9e4!important;color:#087b5b!important}
+.info-card{display:none!important}
+.advert-section{margin-top:20px!important}
+.ailat-bottom-nav{background:#ffffffed!important;border-top:1px solid #e6eeea!important;box-shadow:0 -5px 20px #153b2a0c!important}
+.ailat-bottom-nav a.active,.ailat-bottom-nav a:active{color:#087f5b!important}
+.ailat-bottom-nav a.active:before{background:#087f5b!important}
+@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}.services .service{min-height:125px!important}.services .service .icon{width:68px!important;height:68px!important}}
+@media(max-width:380px){.services{gap:8px 5px!important}.services .service .icon{width:54px!important;height:54px!important;min-width:54px!important}.services .service p{font-size:10px!important}.wallet{padding:19px 15px 15px!important}.wallet-primary,.wallet-secondary{font-size:10px!important}}
 
 </style>
 

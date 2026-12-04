@@ -222,6 +222,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .bundle-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .bundle-data{font-size:21px;font-weight:800;letter-spacing:-.5px;color:#281344}
 .bundle-tag{font-size:9px;font-weight:700;color:#6d28d9;background:#f0e8ff;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.cashback-tag{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:5px 8px;border-radius:7px;background:linear-gradient(135deg,#f5df9d,#d6b45f);color:#07152f;font-size:10px;font-weight:900;letter-spacing:.2px;width:max-content;box-shadow:0 2px 7px #0002}
 .bundle-validity{font-size:11px;color:#82798e;margin-top:4px}
 .bundle-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px}
 .bundle-price{font-size:15px;font-weight:800;color:#6425c5}
@@ -502,6 +503,13 @@ function renderPlans(){
    data.className="bundle-data";
    data.textContent=item.name;
    top.append(data);
+   if(Number(item.data_size_gb)>=1){
+    const cashback=document.createElement("span");
+    cashback.className="cashback-tag";
+    cashback.textContent="★ ₦5 CASHBACK";
+    cashback.setAttribute("aria-label","Eligible for five naira cashback after successful purchase");
+    top.appendChild(cashback);
+   }
    const validity=document.createElement("div");
    validity.className="bundle-validity";
    validity.textContent="Validity: "+(item.validity || "As listed");

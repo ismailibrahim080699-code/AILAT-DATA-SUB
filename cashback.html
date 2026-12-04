@@ -44,11 +44,10 @@
 <div class="foot">AILAT DATA SUB © 2026</div>
 </div>
 <script type="module">
-import { app } from "./firebase.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 const FUNCTION_URL="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-order-requests";
 const API_KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
-const auth=getAuth(app);
 const money=value=>"₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 const balanceEl=document.getElementById("cashbackBalance");
 const earnedEl=document.getElementById("totalEarned");

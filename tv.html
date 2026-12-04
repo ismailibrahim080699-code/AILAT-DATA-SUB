@@ -47,7 +47,7 @@ input::placeholder{color:#9aa0aa}input:focus,select:focus{border-color:#8b63c6;b
   <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=2">
 </head>
 <body>
-<header class="topbar"><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><nav class="nav"><a class="back" href="dashboard.html" aria-label="Back to dashboard" title="Back to dashboard">‹</a><span class="nav-label">Cable TV</span></nav></header>
+<header class="topbar"><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><nav class="nav"><a class="back" href="dashboard.html" onclick="if(document.referrer && new URL(document.referrer).origin===location.origin){history.back();return false;}" aria-label="Back to dashboard" title="Back to dashboard">‹</a><span class="nav-label">Cable TV</span></nav></header>
 <main><section class="panel">
 <h1>Cable TV Subscription</h1><span class="section-label">Select Provider</span>
 <div class="providers" role="group" aria-label="Select cable TV provider">

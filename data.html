@@ -601,12 +601,12 @@ function getDataSizeGb(planName){
  if(!Number.isFinite(size) || size<=0) return null;
  return match[2].toUpperCase()==="MB" ? size/1000 : size;
 }
-function calculateAilatSellingPrice(supplierAmount,planName){
- const dataSizeGb=getDataSizeGb(planName);
- if(dataSizeGb===null) return null;
- const profit=Math.round(dataSizeGb*50*100)/100;
- const sellingAmount=Math.round((Number(supplierAmount)+profit)*100)/100;
- return {dataSizeGb,profit,sellingAmount};
+function calculateAilatSellingPrice(supplierAmount){
+ const cost=Number(supplierAmount);
+ if(!Number.isFinite(cost) || cost<=0) return null;
+ const profit=Math.round(cost*0.10*100)/100;
+ const sellingAmount=Math.round((cost+profit)*100)/100;
+ return {profit,sellingAmount};
 }
 function normalizeSupplierPlan(raw,network){
  if(!raw || typeof raw!=="object") return null;
@@ -619,6 +619,8 @@ function normalizeSupplierPlan(raw,network){
  const typeText=String(rawType).toUpperCase();
  const type=typeText.includes("CORPORATE") || typeText.includes("COOPERATE") ? "CORPORATE" : typeText;
  if(id===undefined || !name || !Number.isFinite(Number(amount)) || Number(amount)<=0 || !Number.isFinite(Number(supplierAmount)) || Number(supplierAmount)<=0 || Number(amount)<Number(supplierAmount) || !type) return null;
+ const pricing=calculateAilatSellingPrice(supplierAmount);
+ if(!pricing) return null;
  const dataSizeGb=getDataSizeGb(name);
  return {
   id:String(id),
@@ -629,8 +631,8 @@ function normalizeSupplierPlan(raw,network){
   validity:String(validity),
   supplier_amount:Number(supplierAmount),
   data_size_gb:dataSizeGb,
-  profit:Math.round((Number(amount)-Number(supplierAmount))*100)/100,
-  amount:Number(amount),
+  profit:pricing.profit,
+  amount:pricing.sellingAmount,
   supplier_plan_id:String(id),
   supplier:"Bilalsadasub"
  };

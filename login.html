@@ -330,6 +330,7 @@ biometricStart.addEventListener("click",async()=>{
   const signed=await signInWithCustomToken(auth,finish.custom_token);
   await signed.user.reload();
   if(!signed.user.emailVerified){await signOut(auth);throw new Error("Verify your email before signing in.");}
+  sessionStorage.setItem("ailat_show_welcome_after_auth","1");
   window.location.replace("dashboard.html");
  }catch(error){
   console.error("Fingerprint-first login:",error);
@@ -359,6 +360,7 @@ biometricFind.addEventListener("click",async()=>{
   const signed=await signInWithCustomToken(auth,finish.custom_token);
   await signed.user.reload();
   if(!signed.user.emailVerified){await signOut(auth);throw new Error("Verify your email before signing in.");}
+  sessionStorage.setItem("ailat_show_welcome_after_auth","1");
   window.location.replace("dashboard.html");
  }catch(error){
   console.error("Saved passkey lookup:",error);
@@ -384,6 +386,7 @@ form.addEventListener("submit",async event=>{
   }
   // Biometric login is temporarily bypassed to restore reliable account access.
   // Transaction PIN and Firebase email/password authentication remain enforced.
+  sessionStorage.setItem("ailat_show_welcome_after_auth","1");
   window.location.href="dashboard.html";
  }catch(error){
   console.error("AILAT login/device verification:",error);
@@ -408,6 +411,7 @@ verifyOtpBtn.addEventListener("click",async()=>{
   if(!otpUser.emailVerified)throw new Error("Email verification is still processing. Please try again.");
   otpMessage.textContent="Email verified successfully. Signing you in...";
   otpMessage.className="form-message show success";
+  sessionStorage.setItem("ailat_show_welcome_after_auth","1");
   window.location.replace("dashboard.html");
  }catch(e){
   otpMessage.textContent=e.message||"OTP verification failed.";

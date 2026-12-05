@@ -284,6 +284,42 @@ button:disabled{opacity:.48;cursor:not-allowed}
  .bundle-card .bundle-validity{font-size:10px!important}
  .bundle-card .bundle-price{font-size:14px!important}
 }
+
+/* AILAT premium data bundle cards */
+.bundle-grid{gap:11px!important;margin-top:12px!important}
+.bundle-card{
+ min-height:124px!important;padding:14px 13px!important;
+ border:1px solid #e7ddf3!important;border-radius:17px!important;
+ background:linear-gradient(155deg,#fff 0%,#f8f4ff 100%)!important;
+ color:#24143c!important;box-shadow:0 5px 16px #32145f0c,inset 0 1px 0 #fff!important;
+ transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important;
+}
+.bundle-card:active{transform:scale(.985)!important}
+.bundle-card .bundle-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+.bundle-card .bundle-data{display:block!important;color:#24143c!important;font-size:22px!important;line-height:1.2!important;font-weight:900!important;letter-spacing:-.6px!important}
+.bundle-card .bundle-tag{background:#f0e8ff!important;color:#6328a6!important;border:1px solid #e5d8f7!important}
+.bundle-card .bundle-validity{display:block!important;color:#81758f!important;font-size:11px!important;line-height:1.4!important;font-weight:650!important;margin-top:7px!important}
+.bundle-card .bundle-card-bottom{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;padding-top:10px!important;margin-top:8px!important;border-top:1px solid #eee7f5!important}
+.bundle-card .bundle-price{display:block!important;color:#5b21b6!important;font-size:17px!important;line-height:1.2!important;font-weight:900!important}
+.bundle-card .bundle-select{color:#9a8eaa!important;font-size:9px!important;font-weight:850!important;letter-spacing:.5px!important}
+.bundle-card.selected{
+ border:2px solid #d6b45f!important;padding:13px 12px!important;
+ background:linear-gradient(145deg,#f4eaff 0%,#fffaf0 100%)!important;
+ box-shadow:0 0 0 3px #d6b45f20,0 9px 22px #32145f17!important;
+}
+.bundle-card.selected .bundle-data{color:#35106f!important}
+.bundle-card.selected .bundle-price{color:#35106f!important}
+.bundle-card.selected .bundle-select{color:#8a6724!important}
+.bundle-card .cashback-tag{margin-top:8px!important}
+@media(max-width:360px){
+ .bundle-grid{gap:8px!important}
+ .bundle-card{min-height:116px!important;padding:11px 10px!important}
+ .bundle-card.selected{padding:10px 9px!important}
+ .bundle-card .bundle-data{font-size:19px!important}
+ .bundle-card .bundle-validity{font-size:10px!important}
+ .bundle-card .bundle-price{font-size:15px!important}
+}
+
 </style>
   
 <link rel="stylesheet" href="assets/ailat-popups.css?v=1">

@@ -1292,20 +1292,22 @@ header{background:#fff!important;color:#10213b!important}
 </div>
 
 <style id="ailat-service-cards-refresh">
-/* Match Quick Services cards to the Data Type selector cards */
-.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.service{width:100%;min-width:0;min-height:76px;margin:0;padding:13px 5px;border:1px solid #e8e3f0;border-radius:11px;background:#fff;color:#352052;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;transition:border-color .2s,background .2s}
+/* Quick Services: mirror the Data Type cards' navy and selected mint treatment */
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.service{position:relative;width:100%;min-width:0;min-height:104px;margin:0;padding:12px 6px;border:1px solid #244767;border-radius:22px;background:linear-gradient(145deg,#173b60,#102d4d);color:#fff;box-shadow:0 2px 5px #07152f18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;transition:transform .18s,border-color .18s,background .18s}
 .service:before{content:none}
-.service:active,.service:focus-visible{outline:none;border:2px solid #6425c5;background:#f5efff;color:#6425c5;padding:12px 4px}
-.service .icon{width:25px;height:25px;min-width:25px;margin:0;border-radius:0;background:transparent;color:#6425c5;box-shadow:none;display:grid;place-items:center}
-.service .icon svg{width:21px;height:21px;stroke-width:2}
-.service p{width:100%;margin:0;color:#352052;font-size:11px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
-.service p small{display:block;margin-top:3px;color:#888!important;font-size:9px!important;font-weight:400;line-height:1.2}
-.services-toggle{max-width:100%;width:100%;min-height:42px;margin:14px 0 0;padding:12px 5px;border:1px solid #e8e3f0;border-radius:11px;background:#fff;color:#352052;box-shadow:none;font-size:12px}
-.services-toggle:active{border:2px solid #6425c5;background:#f5efff}
-@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.service{min-height:82px}.service p{font-size:12px}}
-@media(min-width:900px){.services{gap:10px}.service{min-height:86px}}
-@media(max-width:340px){.services{gap:6px}.service{min-height:70px;padding:11px 3px}.service .icon{width:22px;height:22px;min-width:22px}.service .icon svg{width:19px;height:19px}.service p{font-size:10px}}
+.service:active,.service:focus-visible{outline:none;transform:scale(.98);border:3px solid #102d4d;background:#eaf7f1;color:#102d4d;padding:10px 4px}
+.service .icon{width:34px;height:34px;min-width:34px;margin:0;border-radius:10px;background:transparent;color:inherit;box-shadow:none;display:grid;place-items:center}
+.service .icon svg{width:23px;height:23px;stroke-width:2}
+.service p{width:100%;margin:0;color:inherit;font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.service p small{display:block;margin-top:3px;color:#c0cad5!important;font-size:9px!important;font-weight:500;line-height:1.2}
+.service:active p small,.service:focus-visible p small{color:#718078!important}
+.services-toggle{max-width:250px;width:100%;min-height:44px;margin:14px auto 0;padding:12px 8px;border:1px solid #315477;border-radius:16px;background:linear-gradient(145deg,#173b60,#102d4d);color:#fff;box-shadow:0 2px 5px #07152f18;font-size:12px}
+.services-toggle:active{border:2px solid #102d4d;background:#eaf7f1;color:#102d4d}
+.services-toggle svg{color:inherit}
+@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.service{min-height:110px;padding:13px 8px}.service p{font-size:12px}}
+@media(min-width:900px){.services{gap:13px}.service{min-height:116px}}
+@media(max-width:340px){.services{gap:6px}.service{min-height:94px;padding:10px 3px;border-radius:18px}.service .icon{width:29px;height:29px;min-width:29px}.service .icon svg{width:20px;height:20px}.service p{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.service{transition:none}}
 </style>
 </body>

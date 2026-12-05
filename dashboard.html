@@ -1292,22 +1292,20 @@ header{background:#fff!important;color:#10213b!important}
 </div>
 
 <style id="ailat-service-cards-refresh">
-/* Restore original navy, champagne-gold and neutral service colours; balanced card size */
-.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.service{position:relative;min-width:0;min-height:102px;padding:11px 7px 10px;border:1px solid #e5eaf0;border-radius:15px;background:linear-gradient(150deg,#fff,#fafbfd);color:#1b2d44;box-shadow:0 4px 12px #142b460c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;overflow:hidden;transition:transform .18s,box-shadow .18s}
+/* Match Quick Services cards to the Data Type selector cards */
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.service{width:100%;min-width:0;min-height:76px;margin:0;padding:13px 5px;border:1px solid #e8e3f0;border-radius:11px;background:#fff;color:#352052;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;transition:border-color .2s,background .2s}
 .service:before{content:none}
-.service:active{transform:scale(.98);box-shadow:0 2px 8px #142b4618}
-.service .icon{width:36px;height:36px;min-width:36px;margin:0 0 8px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#f7f0df,#eee3c6);color:#80652e;box-shadow:inset 0 1px 0 #fff,0 3px 8px #9b7a3a12}
-.service:nth-child(3n+2) .icon{background:linear-gradient(145deg,#eaf0f7,#dce6f1);color:#31577e}
-.service:nth-child(3n) .icon{background:linear-gradient(145deg,#f5eee5,#eae0d2);color:#8a6540}
-.service .icon svg{width:19px;height:19px;stroke-width:2.1}
-.service p{width:100%;margin:0;color:#1c3048;font-size:10px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-.service p small{display:block;margin-top:3px;color:#8390a1!important;font-size:8px!important;font-weight:600;line-height:1.2}
-.services-toggle{max-width:250px;width:100%;min-height:42px;margin:14px auto 0;border-radius:14px;background:linear-gradient(135deg,#fff,#f7f3e8);border:1px solid #e3d5b3;color:#27435f;font-size:11px;box-shadow:0 5px 13px #243a520c}
-.services-toggle svg{color:#9a793e}
-@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.service{min-height:108px;padding:12px 8px}.service .icon{width:38px;height:38px;min-width:38px}.service p{font-size:11px}}
-@media(min-width:900px){.services{gap:15px}.service{min-height:116px;padding:14px 9px}.service .icon{width:40px;height:40px;min-width:40px}.service .icon svg{width:21px;height:21px}.service p{font-size:11px}}
-@media(max-width:340px){.services{gap:7px}.service{min-height:94px;padding:9px 4px}.service .icon{width:32px;height:32px;min-width:32px}.service .icon svg{width:17px;height:17px}.service p{font-size:9px}}
+.service:active,.service:focus-visible{outline:none;border:2px solid #6425c5;background:#f5efff;color:#6425c5;padding:12px 4px}
+.service .icon{width:25px;height:25px;min-width:25px;margin:0;border-radius:0;background:transparent;color:#6425c5;box-shadow:none;display:grid;place-items:center}
+.service .icon svg{width:21px;height:21px;stroke-width:2}
+.service p{width:100%;margin:0;color:#352052;font-size:11px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+.service p small{display:block;margin-top:3px;color:#888!important;font-size:9px!important;font-weight:400;line-height:1.2}
+.services-toggle{max-width:100%;width:100%;min-height:42px;margin:14px 0 0;padding:12px 5px;border:1px solid #e8e3f0;border-radius:11px;background:#fff;color:#352052;box-shadow:none;font-size:12px}
+.services-toggle:active{border:2px solid #6425c5;background:#f5efff}
+@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.service{min-height:82px}.service p{font-size:12px}}
+@media(min-width:900px){.services{gap:10px}.service{min-height:86px}}
+@media(max-width:340px){.services{gap:6px}.service{min-height:70px;padding:11px 3px}.service .icon{width:22px;height:22px;min-width:22px}.service .icon svg{width:19px;height:19px}.service p{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.service{transition:none}}
 </style>
 </body>

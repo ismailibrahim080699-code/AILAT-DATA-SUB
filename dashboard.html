@@ -1292,23 +1292,23 @@ header{background:#fff!important;color:#10213b!important}
 </div>
 
 <style id="ailat-service-cards-refresh">
-/* Quick Services: mirror the Data Type cards' navy and selected mint treatment */
-.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.service{position:relative;width:100%;min-width:0;min-height:104px;margin:0;padding:12px 6px;border:1px solid #244767;border-radius:22px;background:linear-gradient(145deg,#173b60,#102d4d);color:#fff;box-shadow:0 2px 5px #07152f18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;transition:transform .18s,border-color .18s,background .18s}
-.service:before{content:none}
-.service:active,.service:focus-visible{outline:none;transform:scale(.98);border:3px solid #102d4d;background:#eaf7f1;color:#102d4d;padding:10px 4px}
-.service .icon{width:34px;height:34px;min-width:34px;margin:0;border-radius:10px;background:transparent;color:inherit;box-shadow:none;display:grid;place-items:center}
-.service .icon svg{width:23px;height:23px;stroke-width:2}
-.service p{width:100%;margin:0;color:inherit;font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-.service p small{display:block;margin-top:3px;color:#c0cad5!important;font-size:9px!important;font-weight:500;line-height:1.2}
-.service:active p small,.service:focus-visible p small{color:#718078!important}
-.services-toggle{max-width:250px;width:100%;min-height:44px;margin:14px auto 0;padding:12px 8px;border:1px solid #315477;border-radius:16px;background:linear-gradient(145deg,#173b60,#102d4d);color:#fff;box-shadow:0 2px 5px #07152f18;font-size:12px}
-.services-toggle:active{border:2px solid #102d4d;background:#eaf7f1;color:#102d4d}
-.services-toggle svg{color:inherit}
-@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.service{min-height:110px;padding:13px 8px}.service p{font-size:12px}}
-@media(min-width:900px){.services{gap:13px}.service{min-height:116px}}
-@media(max-width:340px){.services{gap:6px}.service{min-height:94px;padding:10px 3px;border-radius:18px}.service .icon{width:29px;height:29px;min-width:29px}.service .icon svg{width:20px;height:20px}.service p{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.service{transition:none}}
+/* High-specificity override: match the dark navy Data Type cards */
+.services{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.services .service{position:relative!important;width:100%!important;min-width:0!important;min-height:104px!important;margin:0!important;padding:12px 6px!important;border:1px solid #244767!important;border-radius:20px!important;background:linear-gradient(145deg,#173b60,#102d4d)!important;color:#fff!important;box-shadow:0 2px 6px #07152f20!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important;text-decoration:none!important;overflow:hidden!important}
+.services .service:before{display:none!important;content:none!important}
+.services .service:active,.services .service:focus-visible{outline:none!important;transform:scale(.98)!important;border:3px solid #102d4d!important;background:#eaf7f1!important;color:#102d4d!important;padding:10px 4px!important}
+.services .service .icon,.services .service:nth-child(3n+2) .icon,.services .service:nth-child(3n) .icon{width:34px!important;height:34px!important;min-width:34px!important;margin:0!important;border-radius:9px!important;background:transparent!important;color:#f2d36e!important;box-shadow:none!important;display:grid!important;place-items:center!important}
+.services .service .icon svg{width:23px!important;height:23px!important;stroke-width:2!important;color:#f2d36e!important;stroke:#f2d36e!important}
+.services .service p{width:100%!important;margin:0!important;color:#fff!important;font-size:11px!important;font-weight:800!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+.services .service p small{display:block!important;margin-top:3px!important;color:#c0cad5!important;font-size:9px!important;font-weight:500!important;line-height:1.2!important}
+.services .service:active p small,.services .service:focus-visible p small{color:#718078!important}
+.services-toggle{max-width:250px!important;width:100%!important;min-height:44px!important;margin:14px auto 0!important;padding:12px 8px!important;border:1px solid #315477!important;border-radius:16px!important;background:linear-gradient(145deg,#173b60,#102d4d)!important;color:#fff!important;box-shadow:0 2px 5px #07152f18!important;font-size:12px!important}
+.services-toggle:active{border:2px solid #102d4d!important;background:#eaf7f1!important;color:#102d4d!important}
+.services-toggle svg{color:#f2d36e!important}
+@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}.services .service{min-height:110px!important;padding:13px 8px!important}.services .service p{font-size:12px!important}}
+@media(min-width:900px){.services{gap:13px!important}.services .service{min-height:116px!important}}
+@media(max-width:340px){.services{gap:6px!important}.services .service{min-height:94px!important;padding:10px 3px!important;border-radius:18px!important}.services .service .icon{width:29px!important;height:29px!important;min-width:29px!important}.services .service .icon svg{width:20px!important;height:20px!important}.services .service p{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){.services .service{transition:none!important}}
 </style>
 </body>
 </html>

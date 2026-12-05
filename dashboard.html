@@ -872,8 +872,12 @@ onAuthStateChanged(auth,async(user)=>{
   const welcomeOverlay=document.getElementById("ailatWelcomeOverlay");
   const welcomeCopy=document.getElementById("ailatWelcomeCopy");
   welcomeCopy.textContent="Welcome, "+(userSnap.exists()?(userSnap.data().name||"valued customer"):"valued customer")+"! Your trusted digital partner. Enjoy fast, reliable and convenient data, airtime, bill payments, cable TV, exam pins, bulk SMS, eSIM and other digital services.";
-  welcomeOverlay.classList.add("show");
-  document.getElementById("ailatWelcomeOkay").addEventListener("click",()=>welcomeOverlay.classList.remove("show"),{once:true});
+  const showWelcomeAfterAuth=sessionStorage.getItem("ailat_show_welcome_after_auth")==="1";
+  sessionStorage.removeItem("ailat_show_welcome_after_auth");
+  if(showWelcomeAfterAuth){
+   welcomeOverlay.classList.add("show");
+   document.getElementById("ailatWelcomeOkay").addEventListener("click",()=>welcomeOverlay.classList.remove("show"),{once:true});
+  }
   loadWalletFromBackend(user).catch(error=>console.error(error));
  }catch(error){
   console.error("Dashboard authentication/setup error:",error);
@@ -1283,7 +1287,7 @@ header{background:#fff!important;color:#10213b!important}
    <span>eSIM Services</span><span>Gift Cards &amp; More</span>
   </div>
   <p class="welcome-footer">Explore our services, enjoy a smooth experience and stay connected with AILAT DATA SUB.</p>
-  <button id="ailatWelcomeOkay" type="button">Okay, Let's Get Started</button>
+  <button id="ailatWelcomeOkay" type="button">Get Started</button>
  </section>
 </div>
 </body>

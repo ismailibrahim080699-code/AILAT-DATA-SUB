@@ -1292,5 +1292,39 @@ header{background:#fff!important;color:#10213b!important}
 </div>
 
 
+
+<style id="ailat-services-original-reference">
+/* Restore the original Quick Services tiles shown in the user's reference screenshot */
+.services{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+.services .service{
+ min-width:0!important;min-height:124px!important;padding:12px 5px 13px!important;
+ border:0!important;border-radius:22px!important;
+ background:#fff!important;color:#173b31!important;
+ box-shadow:0 4px 16px #0c5b4510!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;gap:0!important;
+}
+.services .service:before{display:none!important;content:none!important}
+.services .service .icon,
+.services .service:nth-child(3n+2) .icon,
+.services .service:nth-child(3n) .icon{
+ width:72px!important;height:72px!important;min-width:0!important;
+ margin:0 0 10px!important;border:0!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#edf5f2,#e3eeeb)!important;
+ color:#087b60!important;box-shadow:0 4px 13px #0b745414!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.services .service .icon svg{width:35px!important;height:35px!important;stroke-width:2.5!important;color:#087b60!important;stroke:#087b60!important}
+.services .service:first-child .icon{
+ background:linear-gradient(145deg,#078666,#006b52)!important;
+ color:#f5d66c!important;box-shadow:0 7px 18px #006b5233!important;
+}
+.services .service:first-child .icon svg{color:#f5d66c!important;stroke:#f5d66c!important}
+.services .service p{width:100%!important;margin:0!important;color:#173b31!important;font-size:11px!important;font-weight:750!important;line-height:1.25!important;text-align:center!important;overflow-wrap:anywhere!important}
+.services .service p small{display:block!important;margin-top:3px!important;color:#71867f!important;font-size:8px!important;font-weight:500!important;line-height:1.2!important}
+.services .service:active{transform:scale(.98)!important}
+@media(min-width:560px){.services{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}.services .service{min-height:132px!important}.services .service .icon{width:76px!important;height:76px!important}.services .service .icon svg{width:38px!important;height:38px!important}.services .service p{font-size:12px!important}}
+@media(max-width:360px){.services{gap:7px!important}.services .service{min-height:112px!important;padding:9px 3px 10px!important;border-radius:19px!important}.services .service .icon{width:62px!important;height:62px!important;margin-bottom:8px!important;border-radius:17px!important}.services .service .icon svg{width:30px!important;height:30px!important}.services .service p{font-size:9px!important}}
+</style>
 </body>
 </html>

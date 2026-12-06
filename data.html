@@ -33,9 +33,25 @@ header{
 }
 
 .back{
+ width:44px;
+ height:44px;
+ flex:0 0 44px;
+ display:grid;
+ place-items:center;
+ border:1px solid #ffffffb8;
+ border-radius:50%;
+ background:linear-gradient(145deg,#ffffff,#f1eaff);
+ color:#35106f;
  text-decoration:none;
- color:white;
- font-size:27px;
+ font-size:29px;
+ line-height:1;
+ font-weight:700;
+ box-shadow:0 4px 13px #24104420;
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+.back:active{
+ transform:scale(.94);
+ box-shadow:0 2px 7px #24104420;
 }
 
 header h2{font-size:19px}

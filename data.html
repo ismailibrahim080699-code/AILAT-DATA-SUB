@@ -722,5 +722,43 @@ async function loadPlans(networkToLoad=selectedNetwork){
 </script>
 
 <script src="assets/ailat-popups.js?v=1"></script>
+
+<style id="ailat-bundle-cards-match-type">
+/* Data bundle cards follow the same navy / pale-mint treatment as Data Type choices */
+.bundle-grid{gap:10px!important}
+.bundle-grid .bundle-card{
+ min-height:112px!important;padding:12px 11px!important;
+ border:1px solid #315477!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#173b60,#102d4d)!important;
+ color:#fff!important;box-shadow:0 3px 10px #07152f18!important;
+}
+.bundle-grid .bundle-card .bundle-data,
+.bundle-grid .bundle-card .bundle-validity,
+.bundle-grid .bundle-card .bundle-price,
+.bundle-grid .bundle-card .bundle-select{color:#fff!important}
+.bundle-grid .bundle-card .bundle-data{font-size:21px!important;font-weight:800!important}
+.bundle-grid .bundle-card .bundle-validity{font-size:11px!important;font-weight:600!important}
+.bundle-grid .bundle-card .bundle-price{font-size:16px!important;font-weight:800!important}
+.bundle-grid .bundle-card .bundle-card-bottom{border-top:1px solid #ffffff35!important;padding-top:8px!important}
+.bundle-grid .bundle-card .bundle-select{font-size:10px!important;font-weight:700!important}
+.bundle-grid .bundle-card .cashback-tag{background:linear-gradient(135deg,#f5df9d,#d6b45f)!important;color:#07152f!important}
+.bundle-grid .bundle-card.selected{
+ border:3px solid #102d4d!important;
+ background:linear-gradient(145deg,#eaf7f1,#dff1e8)!important;
+ color:#102d4d!important;padding:10px 9px!important;
+ box-shadow:0 3px 10px #102d4d18!important;
+}
+.bundle-grid .bundle-card.selected .bundle-data,
+.bundle-grid .bundle-card.selected .bundle-validity,
+.bundle-grid .bundle-card.selected .bundle-price,
+.bundle-grid .bundle-card.selected .bundle-select{color:#102d4d!important}
+.bundle-grid .bundle-card.selected .bundle-card-bottom{border-top-color:#102d4d30!important}
+@media(max-width:360px){
+ .bundle-grid .bundle-card{min-height:106px!important;padding:10px 8px!important}
+ .bundle-grid .bundle-card.selected{padding:8px 6px!important}
+ .bundle-grid .bundle-card .bundle-data{font-size:19px!important}
+ .bundle-grid .bundle-card .bundle-price{font-size:14px!important}
+}
+</style>
 </body>
 </html>

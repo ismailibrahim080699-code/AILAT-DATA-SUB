@@ -7,21 +7,43 @@
 <link rel="icon" type="image/svg+xml" href="assets/ailat-mark.svg?v=20261129">
 <title>AILAT DATA SUB | Company Earnings & Profit</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#172b3a;font-family:Arial,sans-serif}
-header{padding:22px 18px 28px;background:linear-gradient(135deg,#102a43,#0f766e,#155e75);color:#fff;border-radius:0 0 27px 27px}
-header a{color:#d9f3ef;text-decoration:none;font-size:13px;font-weight:700}header h1{font-size:23px;margin:19px 0 6px}header p{font-size:12px;margin:0;color:#e1eeee}
-.wrap{max-width:760px;margin:19px auto;padding:0 14px 36px}.status{font-size:12px;line-height:1.6;color:#0f766e;white-space:pre-wrap}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}
-.card{background:#fff;border:1px solid #dce7ec;border-radius:17px;padding:16px;box-shadow:0 5px 15px #102a4308}
-.card small{display:block;color:#718693;font-size:11px;font-weight:700}.value{font-size:23px;font-weight:900;color:#0f766e;margin-top:9px;overflow-wrap:anywhere}
-.card.primary{grid-column:1/-1;background:linear-gradient(135deg,#102a43,#0f766e);color:#fff}.primary small{color:#d9f3ef}.primary .value{font-size:31px;color:#fff}
-.section{font-size:15px;font-weight:900;margin:23px 2px 11px}.actions{display:flex;gap:8px;flex-wrap:wrap}
-button{border:0;border-radius:10px;padding:12px 15px;background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;font-size:12px;font-weight:800}
-button.secondary{background:#e1f0ef;color:#0f766e}
-.order{background:#fff;border:1px solid #dce7ec;border-radius:14px;padding:13px;margin-bottom:9px}
-.order-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.ref{font-size:11px;font-weight:900;color:#0f766e}.profit{font-size:14px;font-weight:900;color:#15803d}
-.meta{font-size:11px;color:#718693;line-height:1.7;margin-top:8px}.note{font-size:11px;color:#718693;line-height:1.6;margin-top:15px}
-@media(max-width:360px){.value{font-size:20px}.primary .value{font-size:27px}}
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#21133f;--muted:#766b8b;--purple:#54218c;--purple2:#7b42c5;--gold:#d8b45b;--line:#e9e2f2;--surface:#fff;--canvas:#f6f3fb}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}
+header{position:relative;overflow:hidden;padding:24px 20px 30px;background:radial-gradient(circle at 88% 5%,#8b65bd 0,transparent 35%),linear-gradient(130deg,#20103d 0%,#45206f 55%,#6736a2 100%);color:#fff;border-radius:0 0 28px 28px;box-shadow:0 12px 34px #28104424}
+header:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:-65px;bottom:-120px}
+header img{position:relative;z-index:1}
+header a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;color:#f4eaff;text-decoration:none;font-size:13px;font-weight:750;padding:8px 12px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff12}
+header h1{position:relative;z-index:1;font-size:clamp(23px,5vw,30px);letter-spacing:-.6px;margin:17px 0 5px;font-weight:850}
+header p{position:relative;z-index:1;font-size:12px;margin:0;color:#e7dcf6}
+.wrap{width:min(100% - 28px,980px);margin:22px auto;padding:0 0 42px}
+.status{font-size:12px;line-height:1.55;color:var(--purple);white-space:pre-wrap}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:0 5px 20px #32165308}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.card small{display:block;color:var(--muted);font-size:10px;line-height:1.4;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+.value{font-size:clamp(19px,4vw,25px);font-weight:850;color:var(--purple);margin-top:8px;line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.card.primary{grid-column:1/-1;background:linear-gradient(120deg,#291447,#57268b 70%,#7445a9);color:#fff;border:0;box-shadow:0 10px 24px #43206e20}
+.primary small{color:#e7d8f6}.primary .value{font-size:clamp(29px,6vw,38px);color:#fff}
+.section{font-size:16px;font-weight:850;letter-spacing:-.2px;margin:27px 2px 12px;color:#2b1946}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(120deg,#54218c,#7844b7);color:#fff;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 10px #54218c1c}
+button.secondary{background:#f0eafa;color:#54218c;box-shadow:none}
+button:disabled{opacity:.55;cursor:not-allowed}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px;box-shadow:0 4px 14px #32165306;min-width:0}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ref{font-size:11px;font-weight:850;color:#63359a;overflow-wrap:anywhere}
+.profit{font-size:14px;font-weight:850;color:#16804a;font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:#716783;line-height:1.65;margin-top:8px;overflow-wrap:anywhere;white-space:pre-line}
+.note{font-size:11px;color:#746b83;line-height:1.65;margin:12px 2px}
+form{min-width:0}
+form label{display:grid;gap:6px;font-size:12px;font-weight:750;color:#45365e;line-height:1.45}
+form input:not([type=checkbox]){width:100%;min-width:0;padding:13px 12px;border:1px solid #ddd4eb;border-radius:11px;background:#fcfbfe;color:#24143e;font:inherit;outline:none}
+form input:focus{border-color:#8656bb;box-shadow:0 0 0 3px #8656bb1c}
+form label:has(input[type=checkbox]){display:flex;gap:9px;align-items:flex-start}
+#companyPendingNotice{display:none;margin:12px 0;padding:14px 15px;border:1px solid #f0d89a;border-radius:15px;background:#fff9e9;color:#76520c;font-size:12px;line-height:1.6}
+#companyPendingNotice strong{display:block;font-size:13px;margin-bottom:3px}
+@media(min-width:680px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card.primary{grid-column:1/-1}.wrap{margin-top:28px}}
+@media(max-width:390px){.wrap{width:calc(100% - 22px)}.card{padding:14px}.cards{gap:9px}.value{font-size:19px}.primary .value{font-size:28px}}
 </style>
 <link rel="stylesheet" href="assets/ailat-popups.css?v=1">
 
@@ -71,6 +93,7 @@ button.secondary{background:#e1f0ef;color:#0f766e}
   </form>
   <div id="companyWithdrawalStatus" class="status" style="margin-top:10px"></div>
  </section>
+ <div id="companyPendingNotice" role="status" aria-live="polite"></div>
  <h2 class="section">Company Funds Withdrawal History</h2>
  <section id="companyWithdrawals"><div class="card status">Waiting for company withdrawal history…</div></section>
  <h2 class="section">Manual Profit Withdrawal</h2>
@@ -316,8 +339,19 @@ async function loadReport(){
   document.getElementById("companyReserved").textContent=money(t.company_fund_reserved);
   document.getElementById("companyWithdrawn").textContent=money(t.company_fund_withdrawn);
   companyWithdrawalsEl.replaceChildren();
-  if(!data.company_fund_withdrawals||!data.company_fund_withdrawals.length){const empty=document.createElement("div");empty.className="card status";empty.textContent="No company funds withdrawals yet.";companyWithdrawalsEl.append(empty);}
-  else data.company_fund_withdrawals.forEach(item=>companyWithdrawalsEl.append(addCompanyWithdrawal(item)));
+  const companyRows=data.company_fund_withdrawals||[];
+  if(!companyRows.length){const empty=document.createElement("div");empty.className="card status";empty.textContent="No company funds withdrawals yet.";companyWithdrawalsEl.append(empty);}
+  else companyRows.forEach(item=>companyWithdrawalsEl.append(addCompanyWithdrawal(item)));
+  const unpaidCompanyRows=companyRows.filter(item=>["requested","approved"].includes(String(item.status||"").toLowerCase()));
+  const pendingNotice=document.getElementById("companyPendingNotice");
+  if(unpaidCompanyRows.length){
+   pendingNotice.style.display="block";
+   pendingNotice.replaceChildren();
+   const heading=document.createElement("strong");heading.textContent="Company withdrawal still awaiting completion";
+   const detail=document.createElement("span");
+   detail.textContent=unpaidCompanyRows.map(item=>money(item.amount)+" · "+item.reference+" · "+String(item.status).toUpperCase()+" — no bank payment reference has been recorded yet").join(" | ");
+   pendingNotice.append(heading,detail);
+  }else{pendingNotice.style.display="none";pendingNotice.replaceChildren();}
   document.getElementById("totalProfit").textContent=money(data.profit_wallet?.balance ?? t.verified_profit);
   document.getElementById("profitCredits").textContent=money(data.profit_wallet?.total_credits);
   document.getElementById("profitDebits").textContent=money(data.profit_wallet?.total_debits);

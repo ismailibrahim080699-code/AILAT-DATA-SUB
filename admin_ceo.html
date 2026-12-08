@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#35106f"><title>AILAT DATA SUB | CEO Control Center</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#24134b;font:14px/1.5 Inter,system-ui,Arial,sans-serif}header{padding:25px 18px 30px;color:white;background:radial-gradient(circle at 90% 0,#8156b9,transparent 35%),linear-gradient(130deg,#241044,#51218a,#7c3aed);border-radius:0 0 28px 28px}header a{color:#f1e8ff;text-decoration:none;font-weight:750}header h1{font-size:26px;margin:20px 0 4px}header p{color:#e5d8f8;margin:0}.wrap{max-width:980px;margin:20px auto;padding:0 14px 45px}.panel,.metric,.user{background:white;border:1px solid #e8e0f3;border-radius:18px;padding:16px;box-shadow:0 5px 18px #32165308}.status{color:#68439a;font-size:12px;white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.metric small{display:block;color:#7c708f;font-size:10px;font-weight:800;text-transform:uppercase}.metric strong{display:block;color:#54218c;font-size:25px;margin-top:8px}.metric.main{grid-column:1/-1;background:linear-gradient(120deg,#291447,#57268b,#7445a9);color:white}.metric.main small,.metric.main strong{color:white}.metric.main strong{font-size:34px}.section{font-size:17px;margin:25px 2px 12px}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.links a{padding:15px;border-radius:15px;background:#fff;border:1px solid #e8e0f3;color:#492078;text-decoration:none;font-weight:800}.links span{display:block;color:#817590;font-size:11px;font-weight:500;margin-top:4px}input{width:100%;padding:12px;border:1px solid #ded4ed;border-radius:11px;font:inherit;margin:0 0 10px}button{border:0;border-radius:11px;background:#54218c;color:white;font-weight:800;padding:11px 15px}.user{margin:8px 0;padding:13px}.user strong{display:block}.meta{font-size:11px;color:#7b7088;overflow-wrap:anywhere}.tag{display:inline-block;background:#f0eafa;color:#54218c;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800}@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric.main{grid-column:span 2}.links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><a href="dashboard.html">← Dashboard</a><h1>CEO Control Center</h1><p>Private management overview · AILAT DATA SUB</p></header>
+<main class="wrap">
+<section class="panel"><div id="status" class="status">Checking secure administrator access…</div><button id="refresh" type="button" disabled>Refresh overview</button></section>
+<h2 class="section">Business overview</h2><section class="grid">
+<div class="metric main"><small>Total registered users</small><strong id="usersTotal">—</strong></div>
+<div class="metric"><small>New users today</small><strong id="usersToday">—</strong></div>
+<div class="metric"><small>Orders loaded</small><strong id="ordersTotal">—</strong></div>
+<div class="metric"><small>Successful orders</small><strong id="ordersSuccess">—</strong></div>
+<div class="metric"><small>Pending orders</small><strong id="ordersPending">—</strong></div>
+</section>
+<h2 class="section">Management pages</h2><nav class="links">
+<a href="admin_profit.html">Company Earnings & Profit<span>Company funds, profit ledger and withdrawals</span></a>
+<a href="admin_support.html">Users & Support<span>Customer support administration</span></a>
+<a href="admin_withdrawals.html">Wallet Withdrawals<span>Review withdrawal requests</span></a>
+<a href="#users">Users & Registrations<span>Registered customer records</span></a>
+<a href="admin_profit.html#orders">Transactions & Orders<span>Completed sales and order records</span></a>
+<a href="admin_profit.html">Company Funds<span>Business inflow and profit reporting</span></a>
+</nav>
+<h2 class="section" id="users">Users & Registrations</h2><section class="panel">
+<input id="search" type="search" placeholder="Search name, email or phone">
+<div id="userList" class="status">Users will appear after secure loading.</div>
+</section>
+<p class="meta">Private CEO data. Customer credentials and passwords are never displayed.</p>
+</main>
+<script type="module">
+import {app} from "./firebase.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+const auth=getAuth(app), endpoint="https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-ceo-overview", apiKey="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
+const $=id=>document.getElementById(id);let currentUser=null,allUsers=[];
+function renderUsers(){const q=$("search").value.trim().toLowerCase();const list=$("userList");list.replaceChildren();const rows=allUsers.filter(u=>[u.name,u.email,u.phone,u.uid].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,100);if(!rows.length){list.textContent="No matching users.";return}for(const u of rows){const card=document.createElement("article");card.className="user";const name=document.createElement("strong");name.textContent=u.name||"Unnamed user";const details=document.createElement("div");details.className="meta";details.textContent=[u.email,u.phone,"Joined: "+(u.createdAt?new Date(u.createdAt).toLocaleString("en-NG"):"Date unavailable")].filter(Boolean).join(" · ");const wallet=document.createElement("span");wallet.className="tag";wallet.textContent="Wallet ₦"+Number(u.walletBalance||0).toLocaleString("en-NG");card.append(name,details,wallet);list.append(card)}}
+async function load(){ $("refresh").disabled=true;$("status").textContent="Loading protected Firebase and order data…";try{const token=await currentUser.getIdToken(true);const response=await fetch(endpoint,{headers:{apikey:apiKey,Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Overview could not load");const t=data.totals||{};$("usersTotal").textContent=Number(t.registered_users||0).toLocaleString("en-NG");$("usersToday").textContent=Number(t.new_users_today||0).toLocaleString("en-NG");$("ordersTotal").textContent=Number(t.total_orders_loaded||0).toLocaleString("en-NG");$("ordersSuccess").textContent=Number(t.successful_orders||0).toLocaleString("en-NG");$("ordersPending").textContent=Number(t.pending_orders||0).toLocaleString("en-NG");allUsers=data.users||[];renderUsers();$("status").textContent="Secure administrator access confirmed. Overview updated."; }catch(e){$("status").textContent="Could not load CEO overview: "+e.message}finally{$("refresh").disabled=false}}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",renderUsers);
+onAuthStateChanged(auth,user=>{if(!user){$("status").textContent="Please sign in with your verified administrator account.";return}currentUser=user;load()});
+</script></body></html>

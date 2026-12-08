@@ -476,6 +476,7 @@ footer{color:#8290a2}
  <a href="dashboard.html" class="active" aria-current="page" data-nav-target="home"><i data-lucide="house"></i><span>Home</span></a>
  <a href="#services" data-nav-target="services"><i data-lucide="grid-2x2"></i><span>Services</span></a>
  <a href="#wallet" data-nav-target="wallet"><i data-lucide="wallet"></i><span>Wallet</span></a>
+ <a href="admin_profit.html" id="adminProfitBottomLink" data-nav-target="ceo" hidden><i data-lucide="chart-no-axes-combined"></i><span>CEO</span></a>
  <a href="profile.html" data-nav-target="profile"><i data-lucide="user-round"></i><span>Profile</span></a>
 </nav>
 
@@ -670,8 +671,12 @@ function showWalletBalance(value){
 
 async function checkAdminProfitAccess(user){
  const link=document.getElementById("adminProfitLink");
- if(!link)return;
- link.hidden=true;
+ const bottomLink=document.getElementById("adminProfitBottomLink");
+ const bottomNav=document.getElementById("ailatBottomNav");
+ if(link)link.hidden=true;
+ if(bottomLink)bottomLink.hidden=true;
+ bottomNav?.classList.remove("has-ceo");
+ if(!link&&!bottomLink)return;
  try{
   const token=await user.getIdToken();
   const response=await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/ailat-admin-profit",{
@@ -683,7 +688,11 @@ async function checkAdminProfitAccess(user){
   });
   if(response.ok){
    const result=await response.json();
-   if(result.success)link.hidden=false;
+   if(result.success){
+    if(link)link.hidden=false;
+    if(bottomLink)bottomLink.hidden=false;
+    bottomNav?.classList.add("has-ceo");
+   }
   }
  }catch(error){
   console.warn("Admin profit access check unavailable.");
@@ -1113,6 +1122,8 @@ header:before,header:after{display:none!important}
 footer{padding-bottom:20px!important;color:#8a9991!important}
 .ailat-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #e4ece7;box-shadow:0 -5px 20px #153b2a0c;backdrop-filter:blur(16px)}
 .ailat-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:46px;text-decoration:none;color:#94a29a;font-size:9px;font-weight:750}
+.ailat-bottom-nav a[hidden]{display:none!important}
+.ailat-bottom-nav.has-ceo{grid-template-columns:repeat(5,minmax(0,1fr))}
 .ailat-bottom-nav a svg{width:20px;height:20px;stroke-width:2}
 .ailat-bottom-nav a.active,.ailat-bottom-nav a:active{color:#087653}
 .ailat-bottom-nav a.active svg{stroke-width:2.5}

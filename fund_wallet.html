@@ -31,8 +31,24 @@ button:disabled{opacity:.55;cursor:wait}
 <header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
 <main><section class="card">
 <h1>Fund Wallet</h1>
-<p>Add money securely to your AILAT DATA SUB wallet using Paystack. Your wallet is credited only after the payment is verified directly with Paystack.</p>
-<label for="amount">Amount (₦)</label>
+<p>Fund your AILAT DATA SUB wallet by bank transfer or secure card payment. Your wallet is credited only after the payment provider confirms the transaction.</p>
+<div class="notice" style="margin-top:18px"><strong>Bank Transfer (BillStack)</strong><br>Generate a dedicated account number below, then transfer money to it from your bank app. Your wallet is credited after BillStack confirms settlement.</div>
+<label for="bsBank">Receiving Bank</label>
+<select id="bsBank" style="width:100%;padding:14px;border:1px solid #d8c9f5;border-radius:11px;font-size:15px;color:#24134d;background:#fff">
+<option value="9PSB">9PSB</option><option value="SAFEHAVEN">SafeHaven</option><option value="PROVIDUS">Providus</option><option value="PALMPAY">PalmPay (NIN/BVN required)</option>
+</select>
+<label for="bsFirst">First Name</label><input id="bsFirst" autocomplete="given-name" placeholder="Your first name">
+<label for="bsLast">Last Name</label><input id="bsLast" autocomplete="family-name" placeholder="Your last name">
+<label for="bsPhone">Phone Number</label><input id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 08012345678">
+<div id="bsIdentity" hidden>
+<label for="bsIdType">Identity Type (PalmPay)</label>
+<select id="bsIdType" style="width:100%;padding:14px;border:1px solid #d8c9f5;border-radius:11px;font-size:15px"><option value="nin">NIN</option><option value="bvn">BVN</option></select>
+<label for="bsIdNumber">NIN / BVN Number</label><input id="bsIdNumber" inputmode="numeric" maxlength="11" placeholder="11-digit number">
+</div>
+<button id="bsCreate" type="button">Generate Bank Account</button>
+<div id="bsResult" class="notice" hidden aria-live="polite"></div>
+<div class="notice"><strong>Card Payment (Paystack)</strong><br>Prefer to pay by card? Continue with Paystack below. Both funding methods remain available.</div>
+<label for="amount">Card Funding Amount (₦)</label>
 <input id="amount" type="number" min="100" max="1000000" step="1" inputmode="numeric" placeholder="Enter amount (minimum ₦100)">
 <button id="payButton" type="button">Continue to Paystack</button>
 <div class="notice"><strong>Important:</strong> Minimum funding is ₦100. Do not close the Paystack page before completing payment. Never share your password, OTP, card PIN, or secret keys with anyone.</div>
@@ -49,6 +65,13 @@ const FUNCTION_URL = "https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/aila
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
 const statusBox = document.getElementById("status");
 const payButton = document.getElementById("payButton");
+const bsCreate = document.getElementById("bsCreate");
+const bsBank = document.getElementById("bsBank");
+const bsIdentity = document.getElementById("bsIdentity");
+const bsResult = document.getElementById("bsResult");
+bsBank.addEventListener("change", () => {
+  bsIdentity.hidden = bsBank.value !== "PALMPAY";
+});
 let currentUser = null;
 let processingCallback = false;
 
@@ -119,6 +142,61 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
+
+bsCreate.addEventListener("click", async () => {
+  if (!currentUser) {
+    bsResult.hidden = false;
+    bsResult.textContent = "Please wait while your verified account is checked.";
+    return;
+  }
+  const phone = document.getElementById("bsPhone").value.trim();
+  const firstName = document.getElementById("bsFirst").value.trim();
+  const lastName = document.getElementById("bsLast").value.trim();
+  const bank = bsBank.value;
+  const idType = document.getElementById("bsIdType").value;
+  const idNumber = document.getElementById("bsIdNumber").value.trim();
+  if (!firstName || !lastName || !/^\\+?[0-9]{10,15}$/.test(phone)) {
+    bsResult.hidden = false;
+    bsResult.textContent = "Enter your first name, last name and a valid phone number.";
+    return;
+  }
+  if (bank === "PALMPAY" && !/^\\d{11}$/.test(idNumber)) {
+    bsResult.hidden = false;
+    bsResult.textContent = "PalmPay requires a valid 11-digit NIN or BVN.";
+    return;
+  }
+  bsCreate.disabled = true;
+  bsResult.hidden = false;
+  bsResult.textContent = "Creating your dedicated bank account securely…";
+  try {
+    const token = await currentUser.getIdToken(true);
+    const response = await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/billstack-accounts", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ bank, phone, firstName, lastName, idType, idNumber })
+    });
+    const raw = await response.text();
+    let result;
+    try { result = JSON.parse(raw); } catch { throw new Error("Bank account service returned an unreadable response."); }
+    if (!response.ok || !result.success || !result.account) {
+      throw new Error(result.message || "Could not create your bank account.");
+    }
+    const a = result.account;
+    bsResult.innerHTML = "<strong>Your dedicated transfer account</strong><br>Bank: " +
+      String(a.bank_name || a.bank || "").replace(/[<>]/g, "") + "<br>Account Name: " +
+      String(a.account_name || "").replace(/[<>]/g, "") + "<br>Account Number: <strong>" +
+      String(a.account_number || "").replace(/[<>]/g, "") + "</strong><br><small>Transfer only to this account. Wallet credit happens after BillStack confirms settlement.</small>";
+  } catch (error) {
+    console.error("BillStack account error:", error);
+    bsResult.textContent = error.message || "Unable to create the account. Please try again later.";
+  } finally {
+    bsCreate.disabled = false;
+  }
+});
 
 payButton.addEventListener("click", async () => {
   if (!currentUser) {

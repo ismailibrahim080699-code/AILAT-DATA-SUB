@@ -103,12 +103,12 @@ bsCreate.addEventListener("click", async () => {
   const bank = bsBank.value;
   const idType = document.getElementById("bsIdType").value;
   const idNumber = document.getElementById("bsIdNumber").value.trim();
-  if (!firstName || !lastName || !/^\\+?[0-9]{10,15}$/.test(phone)) {
+  if (!firstName || !lastName || /^\+?[0-9]{10,15}$/.test(phone) === false) {
     bsResult.hidden = false;
     bsResult.textContent = "Enter your first name, last name and a valid phone number.";
     return;
   }
-  if (bank === "PALMPAY" && !/^\\d{11}$/.test(idNumber)) {
+  if (bank === "PALMPAY" && /^\d{11}$/.test(idNumber) === false) {
     bsResult.hidden = false;
     bsResult.textContent = "PalmPay requires a valid 11-digit NIN or BVN.";
     return;

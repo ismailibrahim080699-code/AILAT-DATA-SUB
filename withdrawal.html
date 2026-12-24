@@ -6,19 +6,27 @@
 <meta name="theme-color" content="#4c1d95">
 <title>Wallet Withdrawal | AILAT DATA SUB</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#24134d;font-family:Arial,sans-serif}
-header{padding:22px;background:linear-gradient(135deg,#35106f,#5b21b6,#7c3aed);color:#fff}
-header a{color:#fff;text-decoration:none;font-size:14px}
-main{max-width:480px;margin:25px auto;padding:0 16px 30px}
-.card{background:#fff;border:1px solid #eee7ff;border-radius:20px;padding:22px;box-shadow:0 8px 24px #35106f10}
-h1{font-size:22px;margin:0 0 8px}p{font-size:13px;line-height:1.7;color:#75658f}
-label{display:block;font-size:12px;font-weight:800;margin:15px 0 7px}
-input{width:100%;padding:14px;border:1px solid #ded5f2;border-radius:11px;font-size:15px;color:#24134d;background:#fff}
-button,.link{display:block;width:100%;text-align:center;text-decoration:none;margin-top:16px;padding:14px;border:0;border-radius:11px;background:#6d28d9;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#24134d;font-family:Inter,Arial,sans-serif}
+header{padding:18px 20px 26px;background:linear-gradient(135deg,#241044,#4c1d95 58%,#7c3aed);color:#fff;position:relative}
+header a{color:#fff;text-decoration:none;font-size:24px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #ffffff40;border-radius:12px}
+main{max-width:520px;margin:-8px auto 0;padding:0 16px 36px;position:relative}
+.card{background:#fff;border:1px solid #eee7ff;border-radius:24px;padding:22px;box-shadow:0 14px 36px #35106f12}
+h1{font-size:23px;letter-spacing:-.5px;margin:0 0 7px}p{font-size:13px;line-height:1.7;color:#75658f;margin:0}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:#8b5cf6;margin-bottom:8px}
+.section-title{font-size:13px;font-weight:900;margin:22px 0 2px;color:#39215f}
+label{display:block;font-size:12px;font-weight:800;margin:15px 0 7px;color:#4b3b68}
+input{width:100%;padding:14px;border:1px solid #ded5f2;border-radius:13px;font-size:15px;color:#24134d;background:#fff;outline:none;transition:border .2s,box-shadow .2s}
+input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf61a}
+input::placeholder{color:#a79ab9}
+.field-help{font-size:11px;line-height:1.5;color:#8b7ca5;margin-top:6px}
+button,.link{display:block;width:100%;text-align:center;text-decoration:none;margin-top:18px;padding:15px;border:0;border-radius:13px;background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 16px #6d28d926}
 button:disabled{opacity:.55;cursor:wait}
-.notice{margin-top:16px;padding:14px;border-radius:12px;background:#fff7ed;color:#92400e;font-size:12px;line-height:1.7}
-.status{margin-top:14px;font-size:13px;line-height:1.6;color:#6d28d9;white-space:pre-wrap}
-.small{font-size:11px;color:#8b7ca5}
+.notice{margin-top:17px;padding:14px;border-radius:14px;background:#fff8eb;border:1px solid #ffedc7;color:#8a4b08;font-size:12px;line-height:1.7}
+.status{margin-top:15px;padding:12px 13px;border-radius:12px;background:#f5f0ff;font-size:12px;line-height:1.6;color:#5b21b6;white-space:pre-wrap}
+.link{background:#fff;color:#5b21b6;border:1px solid #e5d8ff;box-shadow:none}
+.security-note{display:flex;gap:9px;align-items:flex-start;margin-top:16px;color:#75658f;font-size:11px;line-height:1.6}
+.security-note b{color:#4c1d95}
+@media(max-width:380px){.card{padding:18px}h1{font-size:21px}}
 </style>
 <link rel="stylesheet" href="assets/ailat-popups.css?v=1">
 
@@ -28,22 +36,27 @@ button:disabled{opacity:.55;cursor:wait}
 <body>
 <header><img src="assets/ailat-logo.svg?v=20261130" alt="AILAT DATA SUB" style="width:76px;height:auto;max-height:58px;object-fit:contain;display:block;margin:0 auto 4px"><a class="top-back" href="dashboard.html" aria-label="Back to dashboard">‹</a></header>
 <main><section class="card">
-<h1>Wallet Withdrawal</h1>
-<p>Submit a request to withdraw from your AILAT DATA SUB wallet. Every request is reviewed before any payout is approved.</p>
+<div class="eyebrow">AILAT DATA SUB • WALLET</div>
+<h1>Withdraw Funds</h1>
+<p>Request a withdrawal from your wallet. Review the bank details carefully before submitting.</p>
+<div class="section-title">Withdrawal amount</div>
 <form id="withdrawForm">
 <label for="amount">Amount (₦)</label>
 <input id="amount" type="number" min="100" max="1000000" step="1" placeholder="Minimum ₦100" required>
+<div class="section-title">Destination bank details</div>
 <label for="bankName">Bank name</label>
-<input id="bankName" maxlength="100" placeholder="e.g. Access Bank" required>
+<input id="bankName" maxlength="100" autocomplete="organization" placeholder="Enter your bank name (e.g. Access Bank)" required>
 <label for="bankCode">Bank code</label>
-<input id="bankCode" maxlength="20" placeholder="Bank code (for payout processing)" required>
+<input id="bankCode" maxlength="20" inputmode="numeric" placeholder="Bank code required by payout processing" required>
+<div class="field-help">Bank code is currently entered manually. We will automate bank selection and code mapping after BillStack confirms its payout bank list/API.</div>
 <label for="accountNumber">10-digit account number</label>
-<input id="accountNumber" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="0123456789" required>
+<input id="accountNumber" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="off" placeholder="Enter 10-digit account number" required>
 <label for="accountName">Account name</label>
-<input id="accountName" maxlength="120" placeholder="Name registered with the bank" required>
+<input id="accountName" maxlength="120" autocomplete="name" placeholder="Enter the exact account holder name" required>
 <button id="submitBtn" type="submit">Submit Withdrawal Request</button>
 </form>
-<div class="notice"><strong>Important:</strong> This creates a request for manual review only. Your wallet is not debited and no bank transfer is made by submitting this form. Confirm your bank details carefully. Never enter your card PIN, ATM PIN, password or OTP.</div>
+<div class="notice"><strong>Important:</strong> This form currently creates a request for manual review only. Submitting it does not debit your wallet or send a bank transfer. Account-name verification and automatic payout will be added only after BillStack confirms the supported payout API.</div>
+<div class="security-note"><span aria-hidden="true">🔒</span><span><b>Security reminder:</b> AILAT DATA SUB will never ask for your ATM PIN, card PIN, password or OTP on this page.</span></div>
 <div id="status" class="status" role="status">Checking your signed-in account…</div>
 <a class="link" href="transaction_history.html">View Transaction History</a>
 

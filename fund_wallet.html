@@ -97,13 +97,14 @@ bsCreate.addEventListener("click", async () => {
     bsResult.textContent = "Please wait while your verified account is checked.";
     return;
   }
-  const phone = document.getElementById("bsPhone").value.trim();
+  const phone = document.getElementById("bsPhone").value.trim().replace(/[\s()-]/g, "");
+  const phoneDigits = phone.replace(/\D/g, "");
   const firstName = document.getElementById("bsFirst").value.trim();
   const lastName = document.getElementById("bsLast").value.trim();
   const bank = bsBank.value;
   const idType = document.getElementById("bsIdType").value;
   const idNumber = document.getElementById("bsIdNumber").value.trim();
-  if (!firstName || !lastName || /^\+?[0-9]{10,15}$/.test(phone) === false) {
+  if (!firstName || !lastName || !/^\+?[0-9]+$/.test(phone) || phoneDigits.length < 10 || phoneDigits.length > 15) {
     bsResult.hidden = false;
     bsResult.textContent = "Enter your first name, last name and a valid phone number.";
     return;

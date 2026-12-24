@@ -266,6 +266,21 @@ if(urlReferralCode){
 // OPTIONAL DEVICE BIOMETRIC ENROLLMENT AFTER SUCCESSFUL REGISTRATION
 function decodeB64url(value){const v=String(value||"").replace(/-/g,"+").replace(/_/g,"/");const raw=atob(v+"=".repeat((4-v.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function encodeB64url(buffer){const bytes=new Uint8Array(buffer);let raw="";for(const byte of bytes)raw+=String.fromCharCode(byte);return btoa(raw).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+async function createDefaultWalletAccount(user, fullName, phone){
+ const parts=String(fullName||"").trim().split(/\\s+/).filter(Boolean);
+ const firstName=parts[0]||"";
+ const lastName=parts.slice(1).join(" ")||"Customer";
+ const token=await user.getIdToken(true);
+ const response=await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/billstack-accounts",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+  body:JSON.stringify({bank:"9PSB",phone:String(phone||"").trim(),firstName,lastName})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success||!data.account) throw new Error(data.message||"Dedicated account creation failed.");
+ return data.account;
+}
+
 async function registerTransactionBiometric(user){
  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials?.create)throw new Error("This browser does not support device fingerprint registration. Use Chrome on a supported phone.");
  const token=await user.getIdToken(true);
@@ -422,7 +437,16 @@ form.addEventListener("submit", async function(event){
    });
    const verifyData = await verifyResponse.json();
    if(!verifyResponse.ok || !verifyData.success) await appDialog({title:"Verification failed",message:verifyData.error || "The code is invalid or has expired. Please try again.",primary:"OK"});
-   else await appDialog({title:"Email verified",message:"Your email address has been verified successfully.",primary:"Continue"});
+   else {
+    await appDialog({title:"Email verified",message:"Your email address has been verified successfully. We are creating your dedicated 9PSB wallet account automatically.",primary:"Continue"});
+    try{
+     const profileName=name;
+     const account=await createDefaultWalletAccount(createdUser,profileName,phone);
+     console.info("Automatic BillStack wallet account ready:",account.account_number||"created");
+    }catch(accountError){
+     console.warn("Automatic wallet account creation will be retried on Fund Wallet:",accountError);
+    }
+   }
   }else{
    await appDialog({title:"Verification code sent",message:"Your account has been created. Open Login and enter the 6-digit code to complete email verification.",primary:"Continue"});
   }

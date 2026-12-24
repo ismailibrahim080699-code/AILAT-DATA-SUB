@@ -84,7 +84,7 @@ async function loadOrCreateAccount(user){
  const profile=profileSnap.data();
  const fullName=String(profile.name||user.displayName||"").trim();
  const phone=String(profile.phone||"").trim();
- const parts=fullName.split(/\\s+/).filter(Boolean);
+ const parts=fullName.split(/\s+/).filter(Boolean);
  if(parts.length===0||!phone) throw new Error("Your registration name or phone number is missing. Please update your profile or contact support.");
  statusBox.textContent="Preparing your dedicated 9PSB account automatically…";
  const token=await user.getIdToken(true);

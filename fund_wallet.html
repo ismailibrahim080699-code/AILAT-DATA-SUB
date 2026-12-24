@@ -32,8 +32,8 @@ button:disabled{opacity:.55;cursor:wait}
 <main><section class="card">
 <h1>Fund Wallet</h1>
 <p>Fund your AILAT DATA SUB wallet by bank transfer. Your wallet is credited only after BillStack confirms the transfer settlement.</p>
-<div class="notice"><strong>Automatic Bank Transfer (BillStack)</strong><br>Your dedicated 9PSB account is created automatically from your verified registration details. You do not need to enter your name or phone number again.</div>
-<div id="status" class="status" role="status" aria-live="polite">Checking your verified account…</div>
+<div class="notice"><strong>Automatic Bank Transfer (BillStack)</strong><br>Your dedicated accounts for all supported BillStack banks are created automatically from your verified registration details. Choose any account below and transfer from your bank app.</div>
+<div id="status" class="status" role="status" aria-live="polite">Checking your verified account and bank accounts…</div>
 <div id="bsResult" class="notice" hidden aria-live="polite"></div>
 <div class="notice"><strong>Secure wallet funding</strong><br>Transfer only to the dedicated account displayed here. Your wallet is credited automatically after BillStack confirms that the transfer has settled. Never share your password, OTP, PIN, or secret keys.</div>
 <a class="link secondary" href="transaction_history.html">View Transaction History</a>
@@ -49,65 +49,40 @@ const statusBox=document.getElementById("status");
 const resultBox=document.getElementById("bsResult");
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_9wmzpjzVhnby_E3jogTjRw_c22XiDEC";
 
-function showAccount(account){
+function showAccounts(accounts){
  resultBox.replaceChildren();
- const title=document.createElement("strong");
- title.textContent="Your dedicated transfer account";
- resultBox.append(title,document.createElement("br"));
- const addLine=(label,value,bold=false)=>{
-  const line=document.createElement("span");
-  line.textContent=label+": ";
-  const val=document.createElement(bold?"strong":"span");
-  val.textContent=String(value||"");
-  resultBox.append(line,val,document.createElement("br"));
- };
- addLine("Bank",account.bank_name||account.bank||"9PSB Bank");
- addLine("Account Name",account.account_name||"");
- addLine("Account Number",account.account_number||"",true);
- const note=document.createElement("small");
- note.textContent="Transfer only to this account. Wallet credit happens after BillStack confirms settlement.";
- resultBox.append(note);
- resultBox.hidden=false;
+ const heading=document.createElement("strong");heading.textContent="Your dedicated transfer accounts";resultBox.append(heading,document.createElement("br"));
+ accounts.forEach(account=>{
+  const card=document.createElement("div");card.style.cssText="margin-top:14px;padding:14px;border:1px solid #e5dcf7;border-radius:13px;background:#fff";
+  const bank=document.createElement("strong");bank.textContent=account.bank_name||account.bank_id||account.bank||"Supported Bank";
+  const name=document.createElement("div");name.style.cssText="font-size:12px;margin-top:7px;color:#75658f";name.textContent="Account Name: "+String(account.account_name||"");
+  const number=document.createElement("div");number.style.cssText="font-size:18px;font-weight:800;letter-spacing:1px;margin-top:7px;color:#24134d";number.textContent=String(account.account_number||"");
+  const copy=document.createElement("button");copy.type="button";copy.textContent="Copy account number";copy.style.marginTop="10px";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(account.account_number||""));copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy account number",1800);}catch{copy.textContent="Copy unavailable";setTimeout(()=>copy.textContent="Copy account number",1800);}});
+  card.append(bank,name,number,copy);resultBox.append(card);
+ });
+ const note=document.createElement("small");note.style.cssText="display:block;margin-top:14px;line-height:1.6";note.textContent="Choose any one account and transfer to it. Your wallet is credited only after BillStack confirms settlement.";resultBox.append(note);resultBox.hidden=false;
 }
-
-async function loadOrCreateAccount(user){
+async function loadOrCreateAccounts(user){
  await user.reload();
- if(!user.emailVerified){
-  statusBox.textContent="Please verify your email address first. Returning to login…";
-  await signOut(auth);
-  location.replace("login.html");
-  return;
- }
+ if(!user.emailVerified){statusBox.textContent="Please verify your email address first. Returning to login…";await signOut(auth);location.replace("login.html");return;}
  statusBox.textContent="Loading your saved registration details…";
  const profileSnap=await getDoc(doc(db,"users",user.uid));
- if(!profileSnap.exists()) throw new Error("Your customer profile could not be found. Please contact support.");
- const profile=profileSnap.data();
- const fullName=String(profile.name||user.displayName||"").trim();
- const phone=String(profile.phone||"").trim();
+ if(!profileSnap.exists())throw new Error("Your customer profile could not be found. Please contact support.");
+ const profile=profileSnap.data(),fullName=String(profile.name||user.displayName||"").trim(),phone=String(profile.phone||"").trim();
  const parts=fullName.split(/\s+/).filter(Boolean);
- if(parts.length===0||!phone) throw new Error("Your registration name or phone number is missing. Please update your profile or contact support.");
- statusBox.textContent="Preparing your dedicated 9PSB account automatically…";
+ if(parts.length===0||!phone)throw new Error("Your registration name or phone number is missing. Please update your profile or contact support.");
+ statusBox.textContent="Preparing all supported BillStack bank accounts. This may take a little time…";
  const token=await user.getIdToken(true);
- const response=await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/billstack-accounts",{
-  method:"POST",
-  headers:{
-   "Content-Type":"application/json",
-   "apikey":SUPABASE_PUBLISHABLE_KEY,
-   "Authorization":"Bearer "+token
-  },
-  body:JSON.stringify({bank:"9PSB",phone,firstName:parts[0],lastName:parts.slice(1).join(" ")||"Customer"})
- });
- const raw=await response.text();
- let data;
- try{data=JSON.parse(raw);}catch{throw new Error("The bank account service returned an unreadable response.");}
- if(!response.ok||!data.success||!data.account) throw new Error(data.message||"Your dedicated account could not be prepared. Please try again later.");
- showAccount(data.account);
- statusBox.textContent="Your dedicated account is ready. You can transfer money to it at any time.";
+ const response=await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/billstack-accounts",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({bank:"ALL",phone,firstName:parts[0],lastName:parts.slice(1).join(" ")||"Customer"})});
+ const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw new Error("The bank account service returned an unreadable response.");}
+ if(!response.ok||!data.success||!Array.isArray(data.accounts)||data.accounts.length===0)throw new Error(data.message||"Your dedicated bank accounts could not be prepared. Please try again later.");
+ showAccounts(data.accounts);
+ statusBox.textContent=(data.errors||[]).length?"Some accounts are ready ("+data.accounts.length+"); "+data.errors.length+" bank(s) need retry.":"All supported dedicated bank accounts are ready. Choose any one and transfer money to it.";
 }
-
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("login.html");return;}
- try{await loadOrCreateAccount(user);}
+ try{await loadOrCreateAccounts(user);}
  catch(error){
   console.error("Automatic BillStack account loading:",error);
   statusBox.textContent=error.message||"Unable to load your dedicated account. Please contact support.";

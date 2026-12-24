@@ -274,11 +274,11 @@ async function createDefaultWalletAccount(user, fullName, phone){
  const response=await fetch("https://bdogulpsybiggpgipdbt.supabase.co/functions/v1/billstack-accounts",{
   method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-  body:JSON.stringify({bank:"9PSB",phone:String(phone||"").trim(),firstName,lastName})
+  body:JSON.stringify({bank:"ALL",phone:String(phone||"").trim(),firstName,lastName})
  });
  const data=await response.json().catch(()=>({}));
- if(!response.ok||!data.success||!data.account) throw new Error(data.message||"Dedicated account creation failed.");
- return data.account;
+ if(!response.ok||!data.success||!Array.isArray(data.accounts)||data.accounts.length===0) throw new Error(data.message||"Dedicated bank accounts could not be created.");
+ return data;
 }
 
 async function registerTransactionBiometric(user){
@@ -438,11 +438,11 @@ form.addEventListener("submit", async function(event){
    const verifyData = await verifyResponse.json();
    if(!verifyResponse.ok || !verifyData.success) await appDialog({title:"Verification failed",message:verifyData.error || "The code is invalid or has expired. Please try again.",primary:"OK"});
    else {
-    await appDialog({title:"Email verified",message:"Your email address has been verified successfully. We are creating your dedicated 9PSB wallet account automatically.",primary:"Continue"});
+    await appDialog({title:"Email verified",message:"Your email address has been verified successfully. We are creating your dedicated accounts with all supported BillStack banks automatically.",primary:"Continue"});
     try{
      const profileName=name;
-     const account=await createDefaultWalletAccount(createdUser,profileName,phone);
-     console.info("Automatic BillStack wallet account ready:",account.account_number||"created");
+     const result=await createDefaultWalletAccount(createdUser,profileName,phone);
+     console.info("Automatic BillStack bank accounts ready:",result.accounts.length,"created/retrieved; failures:",(result.errors||[]).length);
     }catch(accountError){
      console.warn("Automatic wallet account creation will be retried on Fund Wallet:",accountError);
     }

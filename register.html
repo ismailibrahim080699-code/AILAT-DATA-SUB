@@ -267,7 +267,7 @@ if(urlReferralCode){
 function decodeB64url(value){const v=String(value||"").replace(/-/g,"+").replace(/_/g,"/");const raw=atob(v+"=".repeat((4-v.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function encodeB64url(buffer){const bytes=new Uint8Array(buffer);let raw="";for(const byte of bytes)raw+=String.fromCharCode(byte);return btoa(raw).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
 async function createDefaultWalletAccount(user, fullName, phone){
- const parts=String(fullName||"").trim().split(/\\s+/).filter(Boolean);
+ const parts=String(fullName||"").trim().split(/\s+/).filter(Boolean);
  const firstName=parts[0]||"";
  const lastName=parts.slice(1).join(" ")||"Customer";
  const token=await user.getIdToken(true);
